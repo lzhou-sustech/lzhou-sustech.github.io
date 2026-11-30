@@ -102,6 +102,72 @@ class PublicationNewsTests(unittest.TestCase):
             presentation.news_events(PUBLICATIONS, preprints(),
                                      ledger(dict(accepted, kind='publication-online')))
 
+    def test_author_confirmed_acceptance_keeps_the_last_full_check(self):
+        source = PUBLICATIONS.replace(
+            'id="journal-online" data-type="journal"',
+            'id="journal-online" data-type="journal" data-status="accepted"')
+        accepted = event(
+            kind='accepted', date='2026-11-30', dateType='announcement',
+            url='https://arxiv.org/abs/2501.00001',
+            sources=['https://arxiv.org/abs/2501.00001'],
+            authorConfirmation={'author': 'Lin Zhou', 'date': '2026-11-30',
+                                'statement': 'Accepted to IEEE TIT; reported by the author.'})
+        data = ledger(accepted)
+        events, checked = presentation.news_events(source, preprints(), data,
+                                                  as_of=date(2026, 11, 30))
+        self.assertEqual(events[0]['kind'], 'accepted')
+        self.assertEqual(checked, '2026-11-21')
+        self.assertEqual(data['lastChecked'], '2026-11-21')
+        # The acceptance remains historical News after journal publication.
+        published_events, _ = presentation.news_events(
+            PUBLICATIONS, preprints(), data, as_of=date(2026, 11, 30))
+        self.assertEqual(published_events[0]['kind'], 'accepted')
+        markup = presentation.news_markup(source, preprints(), data,
+                                         as_of=date(2026, 11, 30))
+        self.assertIn('datetime="2026-11-30">Announced 30 Nov 2026', markup)
+        self.assertIn('Accepted / forthcoming', markup)
+        self.assertNotIn('Published online', markup)
+        source = source.replace('data-status="accepted"',
+                                'data-status="accepted" data-paper-number="J2"')
+        source = source.replace('id="journal-forthcoming"',
+                                'id="journal-forthcoming" data-paper-number="J1"')
+        map_json, _, _, _ = presentation.build_full_publications_map_data(source)
+        self.assertTrue(json.loads(map_json)[0]['forthcoming'])
+
+    def test_author_report_cannot_establish_online_publication_or_future_acceptance(self):
+        source = PUBLICATIONS.replace(
+            'id="journal-online" data-type="journal"',
+            'id="journal-online" data-type="journal" data-status="accepted"')
+        accepted = event(
+            kind='accepted', date='2026-11-30', dateType='announcement',
+            url='https://arxiv.org/abs/2501.00001',
+            sources=['https://arxiv.org/abs/2501.00001'],
+            authorConfirmation={'author': 'Lin Zhou', 'date': '2026-11-30',
+                                'statement': 'Accepted to IEEE TIT; reported by the author.'})
+        invalid = [
+            dict(accepted, kind=kind) for kind in
+            ('publication-online', 'publication-issue', 'publication-verified')]
+        invalid += [
+            dict(accepted, authorConfirmation=None),
+            dict(accepted, authorConfirmation={'author': 'Other Person', 'date': '2026-11-30',
+                                              'statement': 'Accepted.'}),
+            dict(accepted, authorConfirmation={'author': 'Lin Zhou', 'date': '2026-11-30'}),
+            dict(accepted, dateType='acceptance'),
+            dict(accepted, venue='Different Journal'),
+            dict(accepted, sources=['https://arxiv.org/abs/2501.00002']),
+        ]
+        for item in invalid:
+            with self.subTest(item=item):
+                with self.assertRaises(ValueError):
+                    presentation.news_events(source, preprints(), ledger(item),
+                                             as_of=date(2026, 11, 30))
+        with self.assertRaisesRegex(ValueError, 'future-dated'):
+            presentation.news_events(source, preprints(), ledger(accepted),
+                                     as_of=date(2026, 11, 29))
+        with self.assertRaisesRegex(ValueError, 'publisher or DOI'):
+            presentation.news_events(PUBLICATIONS, preprints(), ledger(event(
+                sources=['https://arxiv.org/abs/2501.00001'])))
+
     def test_online_verification_date_is_explicitly_distinguished(self):
         verified = event(kind='publication-verified', date='2026-11-21', publicationYear=2026)
         markup = presentation.news_markup(PUBLICATIONS, preprints(), ledger(verified))
@@ -237,6 +303,13 @@ class PublicationNewsTests(unittest.TestCase):
                 presentation.main()
             self.assertEqual(first, {name: (target / name).read_bytes() for name in names})
             self.assertEqual(json.loads((target / 'publication-news.json').read_text()), ledger())
+
+    def test_existing_map_script_uses_the_current_version(self):
+        original = '<html><head><script src="publications-map.js?v=old" defer></script></head></html>'
+        updated = presentation.feature_scripts(original)
+        self.assertNotIn('publications-map.js?v=old', updated)
+        self.assertEqual(updated.count('src="' + presentation.FULL_MAP_SCRIPT + '"'), 1)
+        self.assertEqual(presentation.feature_scripts(updated), updated)
 
 
 if __name__ == '__main__':

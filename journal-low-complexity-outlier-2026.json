@@ -1,0 +1,44 @@
+{
+  "id": "journal-low-complexity-outlier-2026",
+  "title": "Exponentially Consistent Low Complexity Tests for Outlier Hypothesis Testing",
+  "authors": "Jun Diao, Jingjing Wang, and Lin Zhou",
+  "year": 2026,
+  "yearBasis": "Acceptance-announcement year; final publication year is pending.",
+  "venue": "IEEE Transactions on Information Theory",
+  "type": "journal",
+  "status": "accepted",
+  "topic": "inference",
+  "selected": false,
+  "details": "Accepted for publication",
+  "url": "https://arxiv.org/abs/2505.00558",
+  "pdfUrl": "https://arxiv.org/pdf/2505.00558",
+  "arxivId": "2505.00558",
+  "arxivUrl": "https://arxiv.org/abs/2505.00558",
+  "relatedPreprintId": "arxiv-2505-00558",
+  "acceptanceAnnouncementDate": "2026-11-30",
+  "authorConfirmation": {
+    "author": "Lin Zhou",
+    "date": "2026-11-30",
+    "statement": "The paper has been accepted for publication in IEEE Transactions on Information Theory; acceptance reported by the author for this website update."
+  },
+  "sources": [
+    {
+      "label": "Official arXiv bibliographic record and author manuscript",
+      "url": "https://arxiv.org/abs/2505.00558"
+    }
+  ],
+  "publicationStatusEvidence": {
+    "checkedDate": "2026-11-30",
+    "basis": "Lin Zhou explicitly confirmed acceptance to IEEE Transactions on Information Theory and requested moving this paper to Publications. The announcement date is not an inferred exact acceptance or online-publication date. The arXiv record verifies bibliographic identity; its submission-status comment has not yet been updated. No journal DOI, volume, issue or pages is asserted.",
+    "sources": [
+      "https://arxiv.org/abs/2505.00558",
+      "https://arxiv.org/html/2505.00558v2"
+    ],
+    "authorConfirmation": {
+      "author": "Lin Zhou",
+      "date": "2026-11-30",
+      "statement": "The paper has been accepted for publication in IEEE Transactions on Information Theory; acceptance reported by the author for this website update."
+    }
+  },
+  "correspondingAuthor": null
+}

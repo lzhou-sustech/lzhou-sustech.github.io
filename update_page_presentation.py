@@ -351,7 +351,7 @@ HOME_FULL_MAP_START = '<!-- HOMEPAGE-PUBLICATIONS-MAP:START -->'
 HOME_FULL_MAP_END = '<!-- HOMEPAGE-PUBLICATIONS-MAP:END -->'
 PAGE_FULL_MAP_START = '<!-- PAGE-PUBLICATIONS-MAP:START -->'
 PAGE_FULL_MAP_END = '<!-- PAGE-PUBLICATIONS-MAP:END -->'
-FULL_MAP_SCRIPT = 'publications-map.js?v=all-papers-map-20261013-1'
+FULL_MAP_SCRIPT = 'publications-map.js?v=all-papers-map-20261130-1'
 FULL_MAP_CSS = 'publications-map.css?v=all-papers-map-20261013-1'
 
 PAPER_THEMES = {
@@ -417,7 +417,8 @@ def publication_details(source: str) -> list[dict]:
             'venue': plain_text(venue_markup[1]),
             'year': int(year_match[1]),
             'publisherUrl': unescape(title_anchor[1]) if title_anchor else '',
-            'forthcoming': bool(re.search(r'\(to appear\)', body, flags=re.I)),
+            'forthcoming': (values.get('data-status') in ('accepted', 'forthcoming') or
+                           bool(re.search(r'\(to appear\)', body, flags=re.I))),
             'arxivUrl': unescape(arxiv[1]) if arxiv else '',
             'theme': topic,
             'selected': values.get('data-selected') == 'true',
@@ -596,7 +597,23 @@ def news_events(publication_source: str, preprint_source: str,
             identifiers.add(identifier)
             if kind not in kinds:
                 raise ValueError('Unknown News event kind: ' + kind)
-            if news_date(event['date']) > news_date(checked):
+            # A dated author report verifies one acceptance, not a full source check.
+            author_confirmation = event.get('authorConfirmation')
+            event_checked = checked
+            if author_confirmation is not None:
+                if (kind != 'accepted' or not isinstance(author_confirmation, dict) or
+                        any(not isinstance(author_confirmation.get(field), str) or
+                            not author_confirmation[field].strip()
+                            for field in ('author', 'date', 'statement'))):
+                    raise ValueError('Invalid author-confirmed acceptance: ' + identifier)
+                event_checked = author_confirmation['date']
+                news_date(event_checked)
+                if (len(event_checked) != 10 or event.get('dateType') != 'announcement' or
+                        event['date'] != event_checked):
+                    raise ValueError('Author-confirmed acceptance needs its announcement date: ' + identifier)
+                if date.fromisoformat(event_checked) > as_of:
+                    raise ValueError('Author-confirmed acceptance cannot be future-dated: ' + identifier)
+            if news_date(event['date']) > news_date(event_checked):
                 raise ValueError('News event is later than its source check: ' + identifier)
             news_url(event['url'])
             sources = event.get('sources')
@@ -628,6 +645,16 @@ def news_events(publication_source: str, preprint_source: str,
                 paper = publications_by_id[record]
                 if kind != 'accepted' and paper['forthcoming']:
                     raise ValueError('A forthcoming citation cannot be announced as published: ' + record)
+                if author_confirmation is not None:
+                    author = author_confirmation['author'].strip()
+                    if (event.get('venue') != paper['venue'] or
+                            not re.search(r'\b' + re.escape(author) + r'\b', paper['authors'])):
+                        raise ValueError('Author confirmation does not match its citation: ' + record)
+                    if paper['arxivUrl'] and not any(
+                            arxiv_identity(source) == arxiv_identity(paper['arxivUrl'])
+                            for source in sources
+                            if urlsplit(source).hostname in ('arxiv.org', 'export.arxiv.org')):
+                        raise ValueError('Author confirmation needs its manuscript source: ' + record)
                 if kind == 'publication-verified':
                     if len(event['date']) != 10:
                         raise ValueError('Publication verification needs an exact check date: ' + identifier)
@@ -638,7 +665,7 @@ def news_events(publication_source: str, preprint_source: str,
                             type(event['publicationYear']) is not int or
                             not 1000 <= event['publicationYear'] <= 9999):
                         raise ValueError('Invalid publication year: ' + identifier)
-                if 'IEEE' in paper['venue']:
+                if 'IEEE' in paper['venue'] and author_confirmation is None:
                     hosts = [urlsplit(source).hostname or '' for source in sources]
                     if not any(host == 'ieee.org' or host.endswith('.ieee.org') or
                                host in ('api.crossref.org', 'doi.org') for host in hosts):
@@ -695,6 +722,8 @@ def news_markup(publication_source: str, preprint_source: str,
             {4: '%Y', 7: '%b %Y', 10: '%d %b %Y'}[len(date)]).lstrip('0')
         if event['kind'] == 'publication-verified':
             display = 'Verified ' + display
+        elif event.get('dateType') == 'announcement':
+            display = 'Announced ' + display
         label = labels[event['kind']]
         if event.get('venue'):
             label += ' · ' + event['venue']
@@ -755,6 +784,8 @@ def feature_scripts(source: str) -> str:
     full_script = f'<script src="{FULL_MAP_SCRIPT}" defer></script>'
     if 'publications-map.css?' not in source:
         source = source.replace('</head>', '  ' + full_css + '\n</head>', 1)
+    source = re.sub(r'(?<=src=")publications-map\.js(?:\?[^"]*)?(?=")',
+                    FULL_MAP_SCRIPT, source)
     if 'publications-map.js?' not in source:
         source = source.replace('</head>', '  ' + full_script + '\n</head>', 1)
     return source
@@ -807,6 +838,9 @@ def build_full_publications_map_data(publications_page: str) -> tuple[str, int, 
     fields = ('id', 'number', 'title', 'authors', 'venue', 'year',
               'publisherUrl', 'arxivUrl', 'type', 'mapTheme')
     data = [{key: paper[key] for key in fields} for paper in papers]
+    for record, paper in zip(data, papers):
+        if paper['forthcoming']:
+            record['forthcoming'] = True
     rendered = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
     return rendered.replace('<', '\\u003c'), len(data), min(
         p['year'] for p in papers), max(p['year'] for p in papers)
@@ -835,7 +869,7 @@ def full_map_markup(data: str, count: int, first_year: int,
         )
     summary = (
         '<p class="home-feature-intro">Explore all '
-        f'{count} published works by research topic and year. '
+        f'{count} works by research topic and year. '
         'Bubble numbers show how many works belong to each group. '
         'Select one to see the papers and their links. '
         'Topic assignments are approximate; arXiv-only preprints are listed separately.</p>'

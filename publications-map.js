@@ -1,5 +1,5 @@
 /* All Publications Map — independently rendered alongside the Selected Papers atlas.
- * The map aggregates every published work by year and research theme.  It does
+ * The map aggregates published and accepted works by year and research theme. It does
  * not imply similarity distances or bibliometric quality comparisons.
  * No remote services, trackers, or chart libraries are needed.
  */
@@ -88,7 +88,8 @@
       const block=el('div','full-map-paper-content');
       const main=el('p','full-map-paper-title');
       main.append(link(p.title,p.publisherUrl||'publications.html#'+encodeURIComponent(p.id)));
-      const meta=el('p','full-map-paper-meta',p.venue+' · '+p.year);
+      const meta=el('p','full-map-paper-meta',p.venue+' · '+p.year+
+        (p.forthcoming?' · Accepted for publication':''));
       block.append(main,meta,paperLinks(p));
       li.append(block);
       return li;
@@ -162,7 +163,7 @@
                                   class:'full-map-year-label'},String(y)));
       });
       picture.append(svg('text',{x:600,y:548,'text-anchor':'middle',
-                                 class:'full-map-axis-caption'},'Publication year'));
+                                 class:'full-map-axis-caption'},'Year'));
       const ordered=[...bins.entries()].sort((a,b)=>a[0].localeCompare(b[0]));
       ordered.forEach(([key,items])=>{
         const p=items[0],x=xYear(p.year),y=yTheme(p.mapTheme);
@@ -207,7 +208,8 @@
         button.dataset.mapPaperId=p.id;
         button.setAttribute('aria-pressed',String(p.id===selectedPaperId));
         button.append(el('span','full-map-list-name','['+(p.number||'?')+'] '+p.title),
-                      el('span','full-map-list-meta',p.year+' · '+themes[p.mapTheme].name));
+                      el('span','full-map-list-meta',p.year+' · '+themes[p.mapTheme].name+
+                        (p.forthcoming?' · Accepted for publication':'')));
         button.addEventListener('click',()=>showPaper(p));
         item.append(button);list.append(item);
       });
