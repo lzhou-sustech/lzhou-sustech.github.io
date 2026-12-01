@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Publish explicit descending labels, separate publication categories, and an open biography.
 
-Run after maintain_public_site.py. Retained citation HTML and links are preserved verbatim.
+Run after maintain_public_site.py. Citation text and trailing links are preserved;
+publication titles are displayed without hyperlink wrappers.
 Journal, magazine, conference, and book identifiers remain unchanged when visitors filter.
 News and preprints retain the most recent two years. Preprints form one continuous
 visible list. Top-level total-count summaries are
@@ -124,12 +125,30 @@ def publication_category(values: dict[str, str | None], body: str) -> str:
     return str(category)
 
 
+def unlinked_publication_title(body: str) -> str:
+    """Remove only title anchors after verifying their trailing links remain."""
+    title = re.search(r'<span class="publication-title">(.*?)</span>', body, re.S)
+    if not title:
+        raise ValueError('Publication citation has no title')
+    trailing_urls = {
+        attrs(tag).get('href')
+        for tag in re.findall(r'<a\b[^>]*>', body[title.end():])
+    }
+    for tag in re.findall(r'<a\b[^>]*>', title[1]):
+        url = attrs(tag).get('href')
+        if url and url not in trailing_urls:
+            raise ValueError('Publication title needs a separate trailing link: ' + url)
+    content = re.sub(r'</?a\b[^>]*>', '', title[1])
+    return body[:title.start(1)] + content + body[title.end(1):]
+
+
 def publications(source: str) -> str:
     original_papers = items(source, 'publication')
     if not original_papers:
         raise ValueError('Publication list is missing; refusing to remove it')
     papers = []
     for attributes, body, values in original_papers:
+        body = unlinked_publication_title(body)
         category = publication_category(values, body)
         attributes = re.sub(r'\bdata-type="[^"]+"', f'data-type="{category}"', attributes)
         papers.append((attributes, body, {**values, 'data-type': category}))
@@ -351,7 +370,7 @@ HOME_FULL_MAP_START = '<!-- HOMEPAGE-PUBLICATIONS-MAP:START -->'
 HOME_FULL_MAP_END = '<!-- HOMEPAGE-PUBLICATIONS-MAP:END -->'
 PAGE_FULL_MAP_START = '<!-- PAGE-PUBLICATIONS-MAP:START -->'
 PAGE_FULL_MAP_END = '<!-- PAGE-PUBLICATIONS-MAP:END -->'
-FULL_MAP_SCRIPT = 'publications-map.js?v=all-papers-map-20261130-1'
+FULL_MAP_SCRIPT = 'publications-map.js?v=all-papers-map-20261201-1'
 FULL_MAP_CSS = 'publications-map.css?v=all-papers-map-20261013-1'
 
 PAPER_THEMES = {
@@ -388,6 +407,19 @@ def publication_details(source: str) -> list[dict]:
             raise ValueError('Incomplete publication citation: ' + str(values.get('id')))
         pub_id = str(values['id'])
         title = plain_text(title_anchor[2] if title_anchor else title_markup[1]).strip('“”')
+        if not title_anchor:
+            title = title.removesuffix('.')
+        trailing_links = (
+            attrs(tag) for tag in re.findall(r'<a\b[^>]*>', body[title_markup.end():])
+        )
+        publisher_url = next((
+            link.get('href') for link in trailing_links
+            if 'publication-publisher' in (link.get('class') or '').split()
+            and link.get('href')
+        ), '')
+        # Read older citations too; new listings use the separate publisher link.
+        if not publisher_url and title_anchor:
+            publisher_url = unescape(title_anchor[1])
         authors_markup = body.split('<span class="publication-title">', 1)[0]
         authors = plain_text(authors_markup).strip().rstrip('.')
         arxiv = re.search(
@@ -416,7 +448,7 @@ def publication_details(source: str) -> list[dict]:
             'authors': authors,
             'venue': plain_text(venue_markup[1]),
             'year': int(year_match[1]),
-            'publisherUrl': unescape(title_anchor[1]) if title_anchor else '',
+            'publisherUrl': publisher_url,
             'forthcoming': (values.get('data-status') in ('accepted', 'forthcoming') or
                            bool(re.search(r'\(to appear\)', body, flags=re.I))),
             'arxivUrl': unescape(arxiv[1]) if arxiv else '',
@@ -460,18 +492,8 @@ def selected_tit_markup(publication_source: str) -> str:
         if not (first_author or corresponding):
             raise ValueError('Selected paper lacks the required author role: ' + paper_id)
 
-        title_match = re.search(r'<span class="publication-title">(.*?)</span>',
-                                body, re.S)
-        if not title_match:
-            raise ValueError('Selected paper has no title: ' + paper_id)
+        body = unlinked_publication_title(body)
         href = 'publications.html#' + escape(paper_id, quote=True)
-        # Link forthcoming papers to their journal citation until a publisher
-        # URL becomes available. Existing publisher and arXiv links are kept.
-        if not re.search(r'<a\b', title_match[1]):
-            body = body.replace(
-                title_match[0],
-                f'<span class="publication-title"><a href="{href}">'
-                + title_match[1] + '</a></span>', 1)
         entries.append(
             '<li class="selected-tit-item">'
             f'<a class="selected-tit-number" href="{href}">[{escape(number)}]</a>'
@@ -961,9 +983,11 @@ def main(*, as_of: date | None = None) -> None:
                'preprints.html': preprints(original['preprints.html'], as_of=as_of)}
     updated['index.html'], updated['publications.html'] = update_research_features(
         updated['index.html'], updated['publications.html'], updated['preprints.html'], as_of=as_of)
-    # Verify citation contents and links by ID, independently of category order.
+    # Permit only removal of title anchor wrappers; preserve all citation text
+    # and trailing links by ID, independently of category order.
     for name, item_class in [('publications.html', 'publication'), ('preprints.html', 'arxiv-paper')]:
-        before = {v['id']: body for _, body, v in items(original[name], item_class)
+        before = {v['id']: unlinked_publication_title(body) if item_class == 'publication' else body
+                  for _, body, v in items(original[name], item_class)
                   if name != 'preprints.html' or
                   is_recent(preprint_latest_date(body, v), as_of=as_of)}
         after = {v['id']: body for _, body, v in items(updated[name], item_class)}

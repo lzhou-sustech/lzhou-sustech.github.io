@@ -28,6 +28,8 @@ News and Preprints show only updates from the preceding two calendar years, usin
 
 Update the canonical citation in `publications.html` or `preprints.html` and its JSON metadata. Preserve stable publication IDs and historical submission/upload dates. Keep a published paper's arXiv link where a counterpart is verified. Add magazine articles with `data-type="magazine"`; do not add them to the journal count.
 
+Display publication titles as plain text in the bibliography, homepage selected citations, and publication-map details. Place IEEE/publisher, DOI, arXiv, and PDF links after the citation; retain the existing link targets. Publisher links use `class="publication-publisher"` so the maps and News validation can read them without relying on linked titles. Keep the linked publication-number navigation and interactive map controls. This presentation rule does not change News or Preprints title links.
+
 Record announcements in `publication-news.json`:
 
 - `schemaVersion`: `1`.

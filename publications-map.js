@@ -86,8 +86,7 @@
       const li=el('li','full-map-paper');
       li.append(el('span','full-map-paper-number','['+(p.number||'?')+']'));
       const block=el('div','full-map-paper-content');
-      const main=el('p','full-map-paper-title');
-      main.append(link(p.title,p.publisherUrl||'publications.html#'+encodeURIComponent(p.id)));
+      const main=el('p','full-map-paper-title',p.title);
       const meta=el('p','full-map-paper-meta',p.venue+' · '+p.year+
         (p.forthcoming?' · Accepted for publication':''));
       block.append(main,meta,paperLinks(p));
