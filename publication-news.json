@@ -3,6 +3,26 @@
   "lastChecked": "2026-11-21",
   "events": [
     {
+      "id": "accepted-continuous-sequence-matching-2026-12-01",
+      "recordId": "journal-continuous-sequence-matching-2026",
+      "kind": "accepted",
+      "date": "2026-12-01",
+      "dateType": "announcement",
+      "title": "Exponentially Consistent Tests for Statistical Sequence Matching of Continuous Sequences",
+      "url": "https://ieeexplore.ieee.org/document/11780264/",
+      "venue": "IEEE Transactions on Information Theory",
+      "sources": [
+        "https://api.crossref.org/works/10.1109/TIT.2026.3750968",
+        "https://ieeexplore.ieee.org/document/11780264/"
+      ],
+      "authorConfirmation": {
+        "author": "Lin Zhou",
+        "date": "2026-12-01",
+        "statement": "The paper has been accepted for publication in IEEE Transactions on Information Theory; acceptance confirmed by the author for this website status update."
+      },
+      "verificationNote": "The author requested that the website identify this paper as accepted. This is the announcement date, not an inferred exact acceptance or online-publication date. Existing IEEE and DOI links are retained as bibliographic references."
+    },
+    {
       "id": "accepted-arxiv-2505.00558-2026-11-30",
       "recordId": "journal-low-complexity-outlier-2026",
       "kind": "accepted",
@@ -20,21 +40,6 @@
         "statement": "The paper has been accepted for publication in IEEE Transactions on Information Theory; acceptance reported by the author for this website update."
       },
       "verificationNote": "This is the website announcement date of the author-confirmed acceptance. The exact acceptance date and online-publication date are not inferred."
-    },
-    {
-      "id": "ieee-tit-2026-3750968-online",
-      "recordId": "journal-continuous-sequence-matching-2026",
-      "kind": "publication-verified",
-      "date": "2026-11-21",
-      "title": "Exponentially Consistent Tests for Statistical Sequence Matching of Continuous Sequences",
-      "url": "https://ieeexplore.ieee.org/document/11780264/",
-      "venue": "IEEE Transactions on Information Theory",
-      "publicationYear": 2026,
-      "sources": [
-        "https://api.crossref.org/works/10.1109/TIT.2026.3750968",
-        "https://ieeexplore.ieee.org/document/11780264/"
-      ],
-      "verificationNote": "The date is the first verification for this website update, not the unknown exact online publication date. Replace this event with publication-online once an exact primary-source date is available."
     },
     {
       "id": "ieee-mnet-2026-3744847-online",

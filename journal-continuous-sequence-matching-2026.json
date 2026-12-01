@@ -5,10 +5,10 @@
   "year": 2026,
   "venue": "IEEE Transactions on Information Theory",
   "type": "journal",
-  "status": "published",
+  "status": "accepted",
   "topic": "inference",
   "selected": true,
-  "details": "",
+  "details": "Accepted for publication",
   "doi": "10.1109/TIT.2026.3750968",
   "url": "https://ieeexplore.ieee.org/document/11780264/",
   "doiUrl": "https://doi.org/10.1109/TIT.2026.3750968",
@@ -27,6 +27,42 @@
     "orcid": "0000-0002-5173-320X",
     "affiliation": "Southern University of Science and Technology"
   },
-  "publicationDatePrecision": "year",
-  "publicationStatusNote": "IEEE publisher-deposited publication record verified. Exact online date, final volume, issue, and pagination are not available in the primary metadata; registration timestamps and provisional pages are not used as publication dates or final pagination."
+  "publicationStatusNote": "Accepted for publication, as explicitly confirmed by the author. Existing IEEE Xplore and DOI links are retained; no exact acceptance or online-publication date is asserted.",
+  "yearBasis": "Acceptance-announcement year; final publication year is pending.",
+  "acceptanceAnnouncementDate": "2026-12-01",
+  "authorConfirmation": {
+    "author": "Lin Zhou",
+    "date": "2026-12-01",
+    "statement": "The paper has been accepted for publication in IEEE Transactions on Information Theory; acceptance confirmed by the author for this website status update."
+  },
+  "publicationStatusEvidence": {
+    "checkedDate": "2026-12-01",
+    "basis": "Lin Zhou explicitly requested updating J37 to accepted. This author-reported status update does not constitute a new full publication-source check.",
+    "authorConfirmation": {
+      "author": "Lin Zhou",
+      "date": "2026-12-01",
+      "statement": "The paper has been accepted for publication in IEEE Transactions on Information Theory; acceptance confirmed by the author for this website status update."
+    }
+  },
+  "previousVerification": {
+    "status": "published",
+    "verifiedOn": "2026-11-21",
+    "publicationDatePrecision": "year",
+    "publicationStatusNote": "IEEE publisher-deposited publication record verified. Exact online date, final volume, issue, and pagination are not available in the primary metadata; registration timestamps and provisional pages are not used as publication dates or final pagination.",
+    "newsEvent": {
+      "id": "ieee-tit-2026-3750968-online",
+      "recordId": "journal-continuous-sequence-matching-2026",
+      "kind": "publication-verified",
+      "date": "2026-11-21",
+      "title": "Exponentially Consistent Tests for Statistical Sequence Matching of Continuous Sequences",
+      "url": "https://ieeexplore.ieee.org/document/11780264/",
+      "venue": "IEEE Transactions on Information Theory",
+      "publicationYear": 2026,
+      "sources": [
+        "https://api.crossref.org/works/10.1109/TIT.2026.3750968",
+        "https://ieeexplore.ieee.org/document/11780264/"
+      ],
+      "verificationNote": "The date is the first verification for this website update, not the unknown exact online publication date. Replace this event with publication-online once an exact primary-source date is available."
+    }
+  }
 }
