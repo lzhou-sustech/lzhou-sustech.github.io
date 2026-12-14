@@ -14,6 +14,7 @@ from __future__ import annotations
 import re
 import json
 from datetime import date, datetime
+from hashlib import sha256
 from html import escape, unescape
 from html.parser import HTMLParser
 from pathlib import Path
@@ -974,6 +975,13 @@ def update_research_features(homepage: str, publications_page: str,
     return feature_scripts(homepage), feature_scripts(publications_page)
 
 
+def version_preprint_links(homepage: str, preprints_page: str) -> str:
+    """Refresh the menu, News links and legacy redirects when the list changes."""
+    revision = sha256(preprints_page.encode('utf-8')).hexdigest()[:12]
+    return re.sub(r"""(?<=["'])preprints\.html(?:\?v=[0-9a-f]+)?(?=["'])""",
+                  f'preprints.html?v={revision}', homepage)
+
+
 def main(*, as_of: date | None = None) -> None:
     as_of = as_of or publication_today()
     names = ('index.html', 'publications.html', 'preprints.html')
@@ -983,6 +991,7 @@ def main(*, as_of: date | None = None) -> None:
                'preprints.html': preprints(original['preprints.html'], as_of=as_of)}
     updated['index.html'], updated['publications.html'] = update_research_features(
         updated['index.html'], updated['publications.html'], updated['preprints.html'], as_of=as_of)
+    updated['index.html'] = version_preprint_links(updated['index.html'], updated['preprints.html'])
     # Permit only removal of title anchor wrappers; preserve all citation text
     # and trailing links by ID, independently of category order.
     for name, item_class in [('publications.html', 'publication'), ('preprints.html', 'arxiv-paper')]:
