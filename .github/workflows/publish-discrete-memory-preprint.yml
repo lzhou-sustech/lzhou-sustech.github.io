@@ -1,0 +1,68 @@
+name: Publish discrete memory sequence-matching preprint
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'preprint-sources/discrete-sequence-matching-memory/**'
+      - '.github/workflows/publish-discrete-memory-preprint.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  compile-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out website
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Compile manuscript with full TeX Live
+        uses: xu-cheng/latex-action@v4
+        with:
+          working_directory: ./preprint-sources/discrete-sequence-matching-memory
+          root_file: sequence_matching_memory_v16.tex
+          args: -pdf -file-line-error -halt-on-error -interaction=nonstopmode
+      - name: Stage PDF and register in public preprints list
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p preprint-pdfs
+          test -s preprint-sources/discrete-sequence-matching-memory/sequence_matching_memory_v16.pdf
+          cp preprint-sources/discrete-sequence-matching-memory/sequence_matching_memory_v16.pdf preprint-pdfs/Discrete_Sequence_Matching_Sources_with_Memory.pdf
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          page=Path('preprints.html')
+          html=page.read_text(encoding='utf-8')
+          paper_id='working-discrete-sequence-matching-memory-2026'
+          if paper_id not in html:
+              marker=re.search(r'<ol class="arxiv-list" reversed start="(\d+)" role="list">',html)
+              if marker is None:
+                  raise RuntimeError('Cannot locate preprint numbering list')
+              number=int(marker.group(1))+1
+              link='preprint-pdfs/Discrete_Sequence_Matching_Sources_with_Memory.pdf'
+              entry=(f'<li class="arxiv-paper preprint-working" id="{paper_id}" value="{number}" data-paper-number="{number}">'
+                     f'<span class="paper-number" aria-label="Preprint {number}">[{number}]</span><p>'
+                     'Changhong Liu and <strong>Lin Zhou</strong>. '
+                     f'<span class="publication-title">“<a href="{link}">Large Deviations for Statistical Sequence Matching of Discrete Sources with Memory</a>.”</span> '
+                     f'<em>Working paper</em>, v16, 2026. <a class="publication-pdf" href="{link}">[PDF]</a> '
+                     '<span class="arxiv-dates">(First uploaded <time datetime="2026-12-14">2026-12-14</time>)</span></p></li>\n')
+              html=html[:marker.start()]+f'<ol class="arxiv-list" reversed start="{number}" role="list">'+entry+html[marker.end():]
+              page.write_text(html,encoding='utf-8')
+          PY
+      - name: Commit PDF and preprints page
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- preprints.html preprint-pdfs/Discrete_Sequence_Matching_Sources_with_Memory.pdf
+          if ! git diff --cached --quiet; then
+            git commit -m 'Publish Changhong Liu and Lin Zhou memory sequence matching preprint'
+            git push origin HEAD:main
+          fi
+      - name: Request Pages refresh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent || echo 'Pages refresh is handled by repository publishing settings'
