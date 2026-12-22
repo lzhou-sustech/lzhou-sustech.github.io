@@ -14,21 +14,21 @@ Use Lin Zhou's ORCID `0000-0002-5173-320X`, SUSTech affiliation, title, coauthor
 
 ## Update records and News
 
-Keep the six-page navigation and the consolidated Preprints page. The former AI-Aided Papers page remains retired. Only the owner's verified work belongs in the website; related-literature alerts do not authorize publishing other researchers' papers or private research details.
+Keep the seven-page navigation. List arXiv manuscripts on Preprints and the other public manuscripts on Working Papers. Number each list separately from 1, oldest first, by the first submission or first upload date. A revision keeps its original place. The former AI-Aided Papers page remains retired. Only the owner's verified work belongs in the website; related-literature alerts do not authorize publishing other researchers' papers or private research details.
 
 ### Rolling two-year window
 
 News and Preprints show only updates from the preceding two calendar years, using the current date in `Asia/Shanghai`. The cutoff is inclusive and advances automatically on each scheduled rebuild; for example, on November 22, 2026 it is November 22, 2024. A February 29 cutoff is clamped to February 28 when the earlier year is not a leap year.
 
 - News uses each announcement's event date, including explicitly labeled publication-verification dates. Remove expired events from the active `publication-news.json` ledger during maintenance. The renderer also excludes expired events from the visible feed and its disclosure list, so an old event cannot reappear after a rebuild.
-- Preprints uses the latest genuine arXiv submission/revision date. For local working papers, use the latest actual manuscript upload/revision date. Linking an old paper to the website or uploading a PDF copy of an existing arXiv paper does not reset its age.
+- Preprints uses the latest genuine arXiv submission/revision date. Working Papers retains all current working manuscripts regardless of age. Linking an old paper to the website or uploading a PDF copy of an existing arXiv paper does not reset its age.
 - Remove expired rows from the public Preprints listing and renumber the remaining papers. Retain source metadata and PDF files; Git history preserves earlier listing versions. A genuinely new arXiv revision can make an older paper eligible again.
 - Keep source-date precision. For a month-only or year-only News date straddling the cutoff, include it only if its earliest possible date falls within the window; do not invent an exact displayed date.
 - Apply the cutoff even when no new publications are found. A retention-only rebuild must not advance `lastChecked`, which records an actual source check.
 
-Update the canonical citation in `publications.html` or `preprints.html` and its JSON metadata. Preserve stable publication IDs and historical submission/upload dates. Keep a published paper's arXiv link where a counterpart is verified. Add magazine articles with `data-type="magazine"`; do not add them to the journal count.
+Update the canonical citation in `publications.html`, `preprints.html` or `working-papers.html` and any associated JSON metadata. Preserve stable publication IDs and historical submission/upload dates. Keep a published paper's arXiv link where a counterpart is verified. Add magazine articles with `data-type="magazine"`; do not add them to the journal count.
 
-Display publication titles as plain text in the bibliography, homepage selected citations, and publication-map details. Place IEEE/publisher, DOI, arXiv, and PDF links after the citation; retain the existing link targets. Publisher links use `class="publication-publisher"` so the maps and News validation can read them without relying on linked titles. Keep the linked publication-number navigation and interactive map controls. This presentation rule does not change News or Preprints title links.
+Display publication titles as plain text in the bibliography, homepage selected citations, and publication-map details. Place IEEE/publisher, DOI, arXiv, and PDF links after the citation; retain the existing link targets. Publisher links use `class="publication-publisher"` so the maps and News validation can read them without relying on linked titles. Keep the linked publication-number navigation and interactive map controls. Keep linked titles in News, Preprints and Working Papers.
 
 Record announcements in `publication-news.json`:
 

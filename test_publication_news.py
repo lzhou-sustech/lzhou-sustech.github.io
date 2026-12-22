@@ -260,21 +260,41 @@ class PublicationNewsTests(unittest.TestCase):
                         ' · Linked here ' + time('2026-11-20') + ' · PDF uploaded ' + time('2026-11-20') +
                         ' · Earlier website PDF: first uploaded ' + time('2026-11-20') +
                         ', updated ' + time('2026-11-21')) +
-                    row('working-upload', 'First uploaded ' + time('2020-01-01') +
-                        ' · PDF uploaded ' + time('2024-11-22'), working=True) +
                     row('expired', 'Submitted ' + time('2024-11-21')) + '</ol></body></html>')
         updated = presentation.preprints(original)
         retained = presentation.items(updated, 'arxiv-paper')
-        self.assertEqual([v['id'] for _, _, v in retained], ['boundary', 'revised', 'working-upload'])
-        self.assertEqual([v['data-paper-number'] for _, _, v in retained], ['3', '2', '1'])
+        self.assertEqual([v['id'] for _, _, v in retained], ['revised', 'boundary'])
+        self.assertEqual([v['data-paper-number'] for _, _, v in retained], ['1', '2'])
         before = {v['id']: b for _, b, v in presentation.items(original, 'arxiv-paper')}
         self.assertEqual({v['id']: b for _, b, v in retained}, {key: before[key] for key in
-                         ('boundary', 'revised', 'working-upload')})
+                         ('boundary', 'revised')})
         self.assertEqual(presentation.preprints(updated), updated)
         empty = presentation.preprints(updated, as_of=date(2030, 1, 1))
         self.assertEqual(presentation.items(empty, 'arxiv-paper'), [])
         self.assertIn('No preprints have been submitted or revised', empty)
         self.assertEqual(presentation.preprints(empty, as_of=date(2030, 1, 1)), empty)
+
+    def test_working_papers_keep_first_upload_order_and_all_versions_of_record(self):
+        def row(key, first, update=''):
+            dates = f'First uploaded <time datetime="{first}">{first}</time>'
+            if update:
+                dates += f'; updated <time datetime="{update}">{update}</time>'
+            return (f'<li class="arxiv-paper preprint-working" id="{key}"><p>{key} '
+                    f'<span class="arxiv-dates">({dates})</span></p></li>')
+
+        source = ('<html><head>\n</head><body><p class="publication-intro">Papers</p>'
+                  '<ol class="arxiv-list" reversed start="3">' +
+                  row('second', '2026-10-21') + row('third', '2026-10-21') +
+                  row('first', '2020-01-01', '2026-11-20') + '</ol></body></html>')
+        result = presentation.preprints(source, working=True, as_of=date(2030, 1, 1))
+        rows = presentation.items(result, 'arxiv-paper')
+        self.assertEqual([v['id'] for _, _, v in rows], ['first', 'second', 'third'])
+        self.assertEqual([v['data-paper-number'] for _, _, v in rows], ['1', '2', '3'])
+        self.assertIn('href="#third"', result)
+        self.assertNotIn('reversed', result)
+        self.assertEqual(presentation.preprints(result, working=True), result)
+        with self.assertRaises(ValueError):
+            presentation.preprints(source)
 
     def test_future_rebuild_expires_every_news_event_without_advancing_check(self):
         data = ledger(event())
@@ -290,7 +310,7 @@ class PublicationNewsTests(unittest.TestCase):
 
     def test_real_page_generation_is_idempotent_and_preserves_citations(self):
         source = Path(__file__).resolve().parent
-        names = ('index.html', 'preprints.html', 'publications.html')
+        names = ('index.html', 'preprints.html', 'working-papers.html', 'publications.html')
         with tempfile.TemporaryDirectory() as directory:
             target = Path(directory)
             for name in names:

@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
-"""Maintain separate, read-only pages and the owner's public AI-paper listing.
+"""Maintain the public pages, shared navigation and legacy links.
 
-The original single-page layout is migrated once, without rewriting its paper
-citations. Subsequent runs maintain six public pages, including one consolidated
-Preprints page for arXiv and other working manuscripts. Source PDFs, metadata,
-and other assets are preserved. GitHub enforces repository write access.
+Keep the arXiv and working-paper lists separate. Citation ordering and
+numbering are handled by update_page_presentation.py.
 """
 from __future__ import annotations
 
@@ -19,6 +17,7 @@ PAGES = (
     ('research', 'research.html', 'Research'),
     ('publications', 'publications.html', 'Publications'),
     ('preprints', 'preprints.html', 'Preprints'),
+    ('working-papers', 'working-papers.html', 'Working Papers'),
     ('teaching', 'teaching.html', 'Teaching & service'),
     ('contact', 'contact.html', 'Contact'),
 )
@@ -27,7 +26,8 @@ END = '<!-- PUBLIC-PDFS:END -->'
 LEGACY = '''  <script id="legacy-section-links">
     (() => {
       const pages = {research: 'research.html', publications: 'publications.html',
-        preprints: 'preprints.html', 'ai-papers': 'preprints.html',
+        preprints: 'preprints.html', 'working-papers': 'working-papers.html',
+        'ai-papers': 'working-papers.html',
         teaching: 'teaching.html', contact: 'contact.html'};
       const openLegacyLink = () => {
         const destination = pages[window.location.hash.slice(1)];
@@ -128,7 +128,8 @@ def render_page(template: str, section: str, filename: str, label: str) -> str:
     descriptions = {
         'research.html': 'Research interests of Lin Zhou at SUSTech.',
         'publications.html': 'Publications by Lin Zhou: books, monographs, journal articles, and conference papers.',
-        'preprints.html': 'Preprints and working papers by Lin Zhou.',
+        'preprints.html': 'Recent arXiv preprints by Lin Zhou.',
+        'working-papers.html': 'Working papers by Lin Zhou and coauthors, with downloadable manuscripts.',
         'teaching.html': 'Teaching and professional service of Lin Zhou.',
         'contact.html': 'Contact information for Lin Zhou at SUSTech.',
     }
@@ -179,7 +180,13 @@ def main() -> None:
         for section, filename, label in PAGES:
             if filename != 'index.html' and filename in originals:
                 raise ValueError(f'Refusing to overwrite existing page during migration: {filename}')
-            content = extract_section(originals['index.html'], section)
+            if section == 'working-papers':
+                content = ('<section id="working-papers" aria-labelledby="working-papers-title">'
+                           '<h1 id="working-papers-title">Working Papers</h1>'
+                           '<p class="publication-intro">Working papers by Lin Zhou.</p>'
+                           '<ol class="arxiv-list" role="list"></ol></section>')
+            else:
+                content = extract_section(originals['index.html'], section)
             if section == 'preprints':
                 content = arxiv_only(content)
             pages[filename] = render_page(originals['index.html'], content, filename, label)
@@ -197,7 +204,7 @@ def main() -> None:
         (ROOT / filename).write_text(source, encoding='utf-8')
         print(f'Updated {filename}')
     if not pending:
-        print('All six public pages are already current')
+        print('All seven public pages are already current')
 
 
 if __name__ == '__main__':

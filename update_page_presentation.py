@@ -1,13 +1,10 @@
 #!/usr/bin/env python3
-"""Publish explicit descending labels, separate publication categories, and an open biography.
+"""Maintain the bibliography, paper lists, homepage and News.
 
-Run after maintain_public_site.py. Citation text and trailing links are preserved;
-publication titles are displayed without hyperlink wrappers.
-Journal, magazine, conference, and book identifiers remain unchanged when visitors filter.
-News and preprints retain the most recent two years. Preprints form one continuous
-visible list. Top-level total-count summaries are
-omitted. Only the three presentation HTML files are written. No PDF or metadata
-is changed.
+Run after maintain_public_site.py. Publications retain descending category
+numbers. Preprints and working papers have independent, ascending numbers
+in order of first submission and first upload, respectively. Only News
+and arXiv preprints use the rolling two-year display window.
 """
 from __future__ import annotations
 
@@ -100,6 +97,11 @@ def presentation(source: str, *, publication: bool) -> str:
     # A new script URL avoids reuse of the old cached filter/renumbering code.
     source = re.sub(r'\s*<script\b[^>]*\bsrc="(?:script|paper-filters)\.js(?:\?[^"<>]*)?"[^>]*>\s*</script>', '', source, flags=re.S)
     addition = NUMBER_STYLE
+    if not publication:
+        addition = addition.replace('  </style>', """    .latest-paper {white-space:nowrap;}
+    .arxiv-paper:target {background:#f1f5fc;outline:4px solid #f1f5fc;scroll-margin-top:1em;}
+    @media print {.latest-paper {display:none;} .arxiv-paper {break-inside:avoid;}}
+  </style>""")
     if publication:
         addition += f'  <script src="paper-filters.js?v={VERSION}" defer></script>\n'
     if source.count('</head>') != 1:
@@ -244,7 +246,7 @@ def is_recent(value: str, *, as_of: date | None = None) -> bool:
     return recent_cutoff(as_of) <= earliest <= as_of
 
 
-def preprint_latest_date(body: str, values: dict[str, str | None]) -> str:
+def paper_dates(body: str, values: dict[str, str | None]) -> list[str]:
     """Read genuine source dates without promoting website bookkeeping dates."""
     dated = re.findall(r'<span\b[^>]*class="arxiv-dates"[^>]*>(.*?)</span>', body, re.S)
     if len(dated) != 1:
@@ -271,10 +273,14 @@ def preprint_latest_date(body: str, values: dict[str, str | None]) -> str:
             source_dates.append(value)
     if not source_dates:
         raise ValueError('Preprint has no genuine submission or revision date: ' + str(values.get('id')))
-    return max(source_dates)
+    return source_dates
 
 
-def preprints(source: str, *, as_of: date | None = None) -> str:
+def preprint_latest_date(body: str, values: dict[str, str | None]) -> str:
+    return max(paper_dates(body, values))
+
+
+def preprints(source: str, *, as_of: date | None = None, working: bool = False) -> str:
     as_of = as_of or publication_today()
     # Remove legacy disclosure wrappers before retaining only recent papers.
     disclosure = re.compile(
@@ -316,25 +322,43 @@ def preprints(source: str, *, as_of: date | None = None) -> str:
     identifiers = [values.get('id') for _, _, values in papers]
     if not all(identifiers) or len(set(identifiers)) != len(identifiers):
         raise ValueError('Every preprint must have one unique existing ID')
-    papers = [(a, b, v) for a, b, v in papers
-              if is_recent(preprint_latest_date(b, v), as_of=as_of)]
-    total = len(papers)
-    entries = [labelled_item(a, b, total-i, '', 'Preprint')
-               for i, (a, b, _) in enumerate(papers)]
+    # Use revisions only for arXiv retention. A revision never moves a paper
+    # past a newer submission. Stable sorting preserves same-day upload order.
+    dated = []
+    for attributes, body, values in papers:
+        if ('preprint-working' in (values.get('class') or '').split()) != working:
+            raise ValueError('Paper on the wrong page: ' + str(values['id']))
+        dates = paper_dates(body, values)
+        if working or is_recent(max(dates), as_of=as_of):
+            dated.append((min(dates), attributes, body, values['id']))
+    dated.sort(key=lambda paper: paper[0])
+    label = 'Working paper' if working else 'Preprint'
+    section = 'working-papers' if working else 'preprints'
+    entries = [labelled_item(a, b, i, '', label)
+               for i, (_, a, b, _) in enumerate(dated, start=1)]
     attributes = remove_attrs(blocks[0]['attrs'], 'start|reversed|role')
-    replacement = (f'<ol{attributes} reversed start="{total or 1}" role="list">'
-                   + '\n'.join(entries) + '</ol>')
-    if not entries:
-        replacement += ('<p class="preprint-retention-empty">No preprints have been '
-                        'submitted or revised in the past two years.</p>')
+    replacement = (f'<ol{attributes} role="list">\n'
+                   + '\n'.join(entries) + '\n</ol>')
+    if working:
+        intro = 'Manuscripts are listed by first upload date, oldest first.'
+    else:
+        intro = ('arXiv preprints submitted or revised in the past two years, '
+                 'listed by first submission date. '
+                 'See also <a href="working-papers.html">Working Papers</a>.')
+    if entries:
+        latest = escape(str(dated[-1][3]), quote=True)
+        intro += f' <a class="latest-paper" href="#{latest}">Jump to latest ↓</a>'
+    else:
+        empty = ('No working papers are currently listed.' if working else
+                 'No preprints have been submitted or revised in the past two years.')
+        replacement += f'<p class="preprint-retention-empty">{empty}</p>'
     source = source[:blocks[0].start()] + replacement + source[blocks[-1].end():]
     source, intro_count = re.subn(
         r'<p class="publication-intro">.*?</p>',
-        '<p class="publication-intro">ArXiv preprints and working manuscripts '
-        'submitted or revised in the past two years.</p>', source, count=1, flags=re.S)
+        lambda _: f'<p class="publication-intro">{intro}</p>', source, count=1, flags=re.S)
     if intro_count != 1:
-        raise ValueError('Expected one Preprints introduction')
-    return presentation(remove_total_summary(source, 'preprints'), publication=False)
+        raise ValueError(f'Expected one {section} introduction')
+    return presentation(remove_total_summary(source, section), publication=False)
 
 
 def expand_homepage(source: str) -> str:
@@ -975,26 +999,30 @@ def update_research_features(homepage: str, publications_page: str,
     return feature_scripts(homepage), feature_scripts(publications_page)
 
 
-def version_preprint_links(homepage: str, preprints_page: str) -> str:
+def version_paper_links(homepage: str, filename: str, page: str) -> str:
     """Refresh the menu, News links and legacy redirects when the list changes."""
-    revision = sha256(preprints_page.encode('utf-8')).hexdigest()[:12]
-    return re.sub(r"""(?<=["'])preprints\.html(?:\?v=[0-9a-f]+)?(?=["'])""",
-                  f'preprints.html?v={revision}', homepage)
+    revision = sha256(page.encode('utf-8')).hexdigest()[:12]
+    return re.sub(rf"""(?<=["']){re.escape(filename)}(?:\?v=[0-9a-f]+)?(?=["'])""",
+                  f'{filename}?v={revision}', homepage)
 
 
 def main(*, as_of: date | None = None) -> None:
     as_of = as_of or publication_today()
-    names = ('index.html', 'publications.html', 'preprints.html')
+    names = ('index.html', 'publications.html', 'preprints.html', 'working-papers.html')
     original = {name: (ROOT / name).read_text(encoding='utf-8') for name in names}
     updated = {'index.html': expand_homepage(original['index.html']),
                'publications.html': publications(original['publications.html']),
-               'preprints.html': preprints(original['preprints.html'], as_of=as_of)}
+               'preprints.html': preprints(original['preprints.html'], as_of=as_of),
+               'working-papers.html': preprints(original['working-papers.html'], working=True,
+                                                as_of=as_of)}
     updated['index.html'], updated['publications.html'] = update_research_features(
         updated['index.html'], updated['publications.html'], updated['preprints.html'], as_of=as_of)
-    updated['index.html'] = version_preprint_links(updated['index.html'], updated['preprints.html'])
+    for filename in ('preprints.html', 'working-papers.html'):
+        updated['index.html'] = version_paper_links(updated['index.html'], filename, updated[filename])
     # Permit only removal of title anchor wrappers; preserve all citation text
     # and trailing links by ID, independently of category order.
-    for name, item_class in [('publications.html', 'publication'), ('preprints.html', 'arxiv-paper')]:
+    for name, item_class in [('publications.html', 'publication'),
+                             ('preprints.html', 'arxiv-paper'), ('working-papers.html', 'arxiv-paper')]:
         before = {v['id']: unlinked_publication_title(body) if item_class == 'publication' else body
                   for _, body, v in items(original[name], item_class)
                   if name != 'preprints.html' or

@@ -1,7 +1,10 @@
-# Locally hosted preprint PDFs
+# Manuscript PDFs
 
-The public [Preprints](../preprints.html) page includes arXiv links and working manuscripts in one reverse-chronological list.
+Use stable filenames for the public PDFs in this folder. Keep one listing for each manuscript.
 
-Upload replacement PDFs here using stable filenames and update their corresponding citation in `preprints.html`, preserving the original arXiv submission date where applicable. Local manuscript upload/revision dates are explicitly distinguished from arXiv dates.
+- [Preprints](../preprints.html) lists recent arXiv submissions by first submission date.
+- [Working Papers](../working-papers.html) lists all other public working manuscripts by first upload date.
 
-Older `ai-papers/` URLs remain available as legacy links for existing readers, but the separate AI-Aided Papers navigation section has been retired and its old page redirects to Preprints.
+Both lists start at 1 and place the newest entry last. Preserve the original date, HTML ID and PDF path when revising a manuscript. Include the version and the date of the update separately. Run the two maintenance scripts described in [NEWS_MAINTENANCE.md](../NEWS_MAINTENANCE.md) before committing the pages.
+
+The former AI-Aided Papers page redirects to Working Papers. Existing PDF links remain available.

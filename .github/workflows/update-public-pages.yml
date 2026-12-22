@@ -8,6 +8,7 @@ on:
       - 'research.html'
       - 'publications.html'
       - 'preprints.html'
+      - 'working-papers.html'
       - 'teaching.html'
       - 'contact.html'
       - 'preprint-pdfs/**'
@@ -57,16 +58,16 @@ jobs:
           node --check publication-atlas.js
           node --check publications-map.js
           node --check paper-filters.js
-      - name: Maintain consolidated public preprints and navigation
+      - name: Maintain the public pages and navigation
         run: python3 maintain_public_site.py
-      - name: Number papers in descending order and expand homepage information
+      - name: Order each paper list and refresh the homepage
         run: python3 update_page_presentation.py
       - name: Commit only the updated public pages
         id: commit
         shell: bash
         run: |
           set -euo pipefail
-          for page in index.html research.html publications.html preprints.html teaching.html contact.html; do
+          for page in index.html research.html publications.html preprints.html working-papers.html teaching.html contact.html; do
             if [ -f "$page" ]; then
               git add -- "$page"
             fi
@@ -77,7 +78,7 @@ jobs:
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'Refresh public pages, descending paper counts, and expanded homepage'
+          git commit -m 'Refresh public pages, paper lists and homepage'
           git push origin HEAD:main
           echo 'updated=true' >> "$GITHUB_OUTPUT"
       - name: Request publication of the updated pages
