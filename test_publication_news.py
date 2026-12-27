@@ -58,6 +58,23 @@ class PublicationNewsTests(unittest.TestCase):
         clock.start()
         self.addCleanup(clock.stop)
 
+    def test_pending_preprint_waits_for_public_arxiv_link(self):
+        pending = ('<li class="arxiv-paper" id="pending" data-arxiv-status="pending">'
+                   '<span class="publication-title">Pending paper</span>'
+                   '<span class="arxiv-dates">(Submitted <time datetime="2026-11-20">2026-11-20</time>'
+                   ' · First uploaded <time datetime="2026-11-21">2026-11-21</time>)</span></li>')
+        _, body, values = next(iter(presentation.items(pending, 'arxiv-paper')))
+        self.assertEqual(presentation.paper_dates(body, values), ['2026-11-20'])
+        def announcements(source):
+            events, _ = presentation.news_events(PUBLICATIONS, source, ledger())
+            return [e for e in events if e['recordId'] == 'pending']
+
+        self.assertEqual(announcements(pending), [])
+        with self.assertRaisesRegex(ValueError, 'Missing arXiv citation'):
+            announcements(pending.replace(' data-arxiv-status="pending"', ''))
+        link = '<a class="publication-arxiv" href="https://arxiv.org/abs/2611.00001">[arXiv]</a>'
+        self.assertEqual(len(announcements(pending.replace('</li>', link + '</li>'))), 1)
+
     def test_online_publications_and_revisions_mix_with_all_submissions(self):
         revision = event(
             id='revision-1', recordId='arxiv-2610-00001', kind='arxiv-revision',

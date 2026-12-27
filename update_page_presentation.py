@@ -601,6 +601,11 @@ def news_events(publication_source: str, preprint_source: str,
         arxiv_links = [attrs(anchor)['href'] for anchor in re.findall(
             r'<a\b[^>]*>', body) if 'publication-arxiv' in
             (attrs(anchor).get('class') or '').split()]
+        # A submitted manuscript can be listed before its public abstract exists.
+        if (values.get('data-arxiv-status') == 'pending' and not arxiv_links
+                and title_markup and submitted and values.get('id')):
+            paper_dates(body, values)
+            continue
         if not (title_markup and submitted and len(arxiv_links) == 1 and values.get('id')):
             raise ValueError('Missing arXiv citation field: ' + str(values.get('id')))
         url = str(arxiv_links[0])
