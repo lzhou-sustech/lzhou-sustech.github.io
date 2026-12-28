@@ -652,6 +652,15 @@ def news_events(publication_source: str, preprint_source: str,
             # A dated author report verifies one acceptance, not a full source check.
             author_confirmation = event.get('authorConfirmation')
             event_checked = checked
+            # An individually verified arXiv event does not establish a complete author search.
+            if 'checkedDate' in event:
+                event_checked = event['checkedDate']
+                if (not kind.startswith('arxiv-') or author_confirmation is not None or
+                        not isinstance(event_checked, str) or len(event_checked) != 10):
+                    raise ValueError('Invalid individual arXiv check date: ' + identifier)
+                news_date(event_checked)
+                if date.fromisoformat(event_checked) > as_of:
+                    raise ValueError('Individual arXiv check cannot be future-dated: ' + identifier)
             if author_confirmation is not None:
                 if (kind != 'accepted' or not isinstance(author_confirmation, dict) or
                         any(not isinstance(author_confirmation.get(field), str) or

@@ -109,6 +109,26 @@ class PublicationNewsTests(unittest.TestCase):
                      sources=['https://arxiv.org/abs/2501.00001'])
         presentation.news_events(PUBLICATIONS, preprints(), ledger(older))
 
+    def test_individual_arxiv_check_keeps_the_last_full_check(self):
+        recent = preprints().replace('2026-10-28', '2026-12-24')
+        submission = event(
+            id='verified-recent', recordId='arxiv-2610-00001',
+            kind='arxiv-submission', date='2026-12-24', title='Preprint 1',
+            url='https://arxiv.org/abs/2610.00001',
+            sources=['https://arxiv.org/abs/2610.00001'], checkedDate='2026-12-28')
+        data = ledger(submission)
+        events, checked = presentation.news_events(
+            PUBLICATIONS, recent, data, as_of=date(2026, 12, 28))
+        self.assertEqual(events[0]['id'], 'verified-recent')
+        self.assertEqual(checked, '2026-11-21')
+        self.assertEqual(data['lastChecked'], '2026-11-21')
+        with self.assertRaises(ValueError):
+            presentation.news_events(PUBLICATIONS, recent, data, as_of=date(2026, 12, 27))
+        with self.assertRaises(ValueError):
+            presentation.news_events(PUBLICATIONS, recent,
+                                     ledger(dict(submission, checkedDate='2026-12-23')),
+                                     as_of=date(2026, 12, 28))
+
     def test_forthcoming_status_cannot_be_reported_as_published(self):
         accepted = event(id='acceptance', recordId='journal-forthcoming',
                          kind='accepted', title='Forthcoming article')

@@ -3,6 +3,19 @@
   "lastChecked": "2026-11-21",
   "events": [
     {
+      "id": "arxiv-submission-2612.41194",
+      "recordId": "arxiv-2612-41194",
+      "kind": "arxiv-submission",
+      "date": "2026-12-24",
+      "title": "The Zhang-Yeung Inequality via Convexity and Optimal Transport",
+      "url": "https://arxiv.org/abs/2612.41194",
+      "sources": [
+        "https://arxiv.org/abs/2612.41194",
+        "https://arxiv.org/html/2612.41194v1"
+      ],
+      "checkedDate": "2026-12-28"
+    },
+    {
       "id": "accepted-continuous-sequence-matching-2026-12-01",
       "recordId": "journal-continuous-sequence-matching-2026",
       "kind": "accepted",
