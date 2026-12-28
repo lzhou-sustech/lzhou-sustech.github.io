@@ -306,6 +306,13 @@ class PublicationNewsTests(unittest.TestCase):
         self.assertEqual({v['id']: b for _, b, v in retained}, {key: before[key] for key in
                          ('boundary', 'revised')})
         self.assertEqual(presentation.preprints(updated), updated)
+        mixed = original.replace('Paper boundary', 'Covert communication')
+        grouped = presentation.preprints(mixed)
+        rows = presentation.items(grouped, 'arxiv-paper')
+        self.assertEqual([(v['id'], v['data-paper-number']) for _, _, v in rows],
+                         [('revised', '1'), ('boundary', '1')])
+        self.assertIn('href="#boundary"', grouped)
+        self.assertEqual(presentation.preprints(grouped), grouped)
         empty = presentation.preprints(updated, as_of=date(2030, 1, 1))
         self.assertEqual(presentation.items(empty, 'arxiv-paper'), [])
         self.assertIn('No preprints have been submitted or revised', empty)
