@@ -2,8 +2,8 @@
 """Maintain the bibliography, paper lists, homepage and News.
 
 Run after maintain_public_site.py. Publications retain descending category
-numbers. Preprints and working papers have independent, ascending numbers
-in order of first submission and first upload, respectively. Only News
+numbers. Preprints follow first submission order. Working papers are numbered
+within each topic in first upload order. Only News
 and arXiv preprints use the rolling two-year display window.
 """
 from __future__ import annotations
@@ -360,22 +360,22 @@ def preprints(source: str, *, as_of: date | None = None, working: bool = False) 
             dated.append((min(dates), attributes, body, values['id']))
     if working:
         # Restore upload order across topics, including ties on the same day.
-        numbers = {v['id']: int(v.get('data-paper-number') or len(papers) + 1)
+        numbers = {v['id']: int(v.get('data-upload-order') or v.get('data-paper-number') or len(papers) + 1)
                    for _, _, v in papers}
         dated.sort(key=lambda paper: numbers[paper[3]])
     dated.sort(key=lambda paper: paper[0])
     label = 'Working paper' if working else 'Preprint'
     section = 'working-papers' if working else 'preprints'
-    entries = [labelled_item(a, b, i, '', label)
-               for i, (_, a, b, _) in enumerate(dated, start=1)]
     attributes = remove_attrs(blocks[0]['attrs'], 'start|reversed|role')
-    replacement = (f'<ol{attributes} role="list">\n'
-                   + '\n'.join(entries) + '\n</ol>')
+    opening = f'<ol{attributes} role="list">'
+    replacement = opening + '\n</ol>'
     if working:
-        intro = 'Papers are numbered by first upload date and listed oldest first within each topic.'
+        intro = 'Within each topic, papers are numbered from 1 in order of first upload, oldest first.'
         groups = {key: [] for key, _ in WORKING_TOPICS}
-        for paper, entry in zip(dated, entries):
-            groups[working_topic(paper[2])].append(entry)
+        for order, (_, a, body, _) in enumerate(dated, start=1):
+            group = groups[working_topic(body)]
+            a = remove_attrs(a, 'data-upload-order') + f' data-upload-order="{order}"'
+            group.append(labelled_item(a, body, len(group) + 1, '', label))
         links, sections = [], []
         for key, name in WORKING_TOPICS:
             if groups[key]:
@@ -385,17 +385,20 @@ def preprints(source: str, *, as_of: date | None = None, working: bool = False) 
         if sections:
             replacement = '\n'.join(sections)
     else:
+        entries = [labelled_item(a, b, i, '', label)
+                   for i, (_, a, b, _) in enumerate(dated, start=1)]
+        replacement = opening + '\n' + '\n'.join(entries) + '\n</ol>'
         intro = ('arXiv preprints submitted or revised in the past two years, '
                  'listed by first submission date. '
                  'See also <a href="working-papers.html">Working Papers</a>.')
-    if entries:
+    if dated:
         latest = escape(str(dated[-1][3]), quote=True)
         intro += f' <a class="latest-paper" href="#{latest}">Jump to latest ↓</a>'
     else:
         empty = ('No working papers are currently listed.' if working else
                  'No preprints have been submitted or revised in the past two years.')
         replacement += f'<p class="preprint-retention-empty">{empty}</p>'
-    if working and entries:
+    if working and dated:
         intro += '<br>' + ' · '.join(links)
     source = source[:blocks[0].start()] + replacement + source[blocks[-1].end():]
     source, intro_count = re.subn(

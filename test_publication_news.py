@@ -333,6 +333,14 @@ class PublicationNewsTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             presentation.preprints(source)
 
+        mixed = source.replace('<p>second ', '<p>Covert communication ')
+        grouped = presentation.preprints(mixed, working=True)
+        rows = presentation.items(grouped, 'arxiv-paper')
+        self.assertEqual([(v['id'], v['data-paper-number']) for _, _, v in rows],
+                         [('first', '1'), ('third', '2'), ('second', '1')])
+        self.assertIn('href="#third"', grouped)
+        self.assertEqual(presentation.preprints(grouped, working=True), grouped)
+
     def test_future_rebuild_expires_every_news_event_without_advancing_check(self):
         data = ledger(event())
         events, checked = presentation.news_events(PUBLICATIONS, preprints(), data,
