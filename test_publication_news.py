@@ -360,6 +360,25 @@ class PublicationNewsTests(unittest.TestCase):
         self.assertNotIn('news-older', markup)
         self.assertIn('Last publication check: <time datetime="2026-11-21">', markup)
 
+    def test_publication_topics_and_map_agree(self):
+        source = Path(__file__).with_name('publications.html').read_text(encoding='utf-8')
+        page = presentation.publications(source)
+        self.assertEqual(page, presentation.publications(page))
+        records = json.loads(presentation.build_full_publications_map_data(page)[0])
+        by_id = {row['id']: row for row in records}
+        self.assertEqual(len({r['number'] for r in records}), len(records))
+        groups = page.split('<div class="publication-group"')[1:]
+        seen = set()
+        for group in groups:
+            key = group.split('data-category="')[1].split('"')[0]
+            for _, _, attrs in presentation.items(group, 'publication'):
+                paper = by_id[attrs['id']]
+                self.assertEqual(key, presentation.PAPER_TOPICS[paper['mapTheme']][0])
+                self.assertEqual(attrs['data-paper-number'], paper['number'])
+                self.assertNotIn(paper['id'], seen)
+                seen.add(paper['id'])
+        self.assertEqual(seen, set(by_id))
+
     def test_real_page_generation_is_idempotent_and_preserves_citations(self):
         source = Path(__file__).resolve().parent
         names = ('index.html', 'preprints.html', 'working-papers.html', 'publications.html')

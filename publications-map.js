@@ -13,11 +13,11 @@
     {id:'book',name:'Books'}
   ];
   const themes = [
-    {name:'Source coding & refinement',short:['Source coding','& refinement'],color:'#316aab'},
-    {name:'Statistical testing & matching',short:['Statistical testing','& matching'],color:'#258579'},
-    {name:'20 questions & search',short:['20 questions','& search'],color:'#b07637'},
-    {name:'Security & covert communication',short:['Security & covert','communication'],color:'#8363a7'},
-    {name:'Wireless & networks',short:['Wireless','& networks'],color:'#487c9b'}
+    {name:'Shannon Theory',short:['Shannon Theory'],color:'#316aab'},
+    {name:'Statistical Inference and Learning',short:['Statistical Inference','and Learning'],color:'#258579'},
+    {name:'Rate–Distortion–Perception Theory',short:['Rate–Distortion–','Perception Theory'],color:'#ad6c24'},
+    {name:'Covert Communication',short:['Covert Communication'],color:'#8363a7'},
+    {name:'Wireless Communications',short:['Wireless','Communications'],color:'#487c9b'}
   ];
   const ns = 'http://www.w3.org/2000/svg';
   const svg = (tag,atts={},label) => {
@@ -151,7 +151,7 @@
         picture.append(svg('rect',{x:1,y:cy-38,width:998,height:77,rx:10,
                                  class:i%2?'full-map-band full-map-band-alt':'full-map-band'}));
         picture.append(svg('rect',{x:11,y:cy-18,width:5,height:38,rx:3,fill:t.color}));
-        t.short.forEach((line,j)=>picture.append(svg('text',{x:29,y:cy-5+j*18,
+        t.short.forEach((line,j)=>picture.append(svg('text',{x:29,y:cy+5+(j-(t.short.length-1)/2)*18,
                            class:'full-map-theme-label'},line)));
         picture.append(svg('line',{x1:228,y1:cy,x2:962,y2:cy,class:'full-map-baseline'}));
       });

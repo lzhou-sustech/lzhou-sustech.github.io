@@ -19,7 +19,7 @@ from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent
-VERSION = 'magazines-20261012-1'
+VERSION = 'topics-20261228-1'
 GROUP_BEGIN = '<!-- PUBLICATION-GROUPS:START -->'
 GROUP_END = '<!-- PUBLICATION-GROUPS:END -->'
 CATEGORIES = (
@@ -160,17 +160,45 @@ def publications(source: str) -> str:
     if not all(identifiers) or len(set(identifiers)) != len(identifiers):
         raise ValueError('Every publication must have one unique existing ID')
     counts = {category: sum(v.get('data-type') == category for _, _, v in papers) for category in known}
-    groups = []
+    # Keep the bibliography identifiers independent of topic and list position.
+    details = {p['id']: p for p in publication_details(source)}
+    buckets = {key: [] for key, _ in PAPER_TOPICS}
     for category, prefix, label in CATEGORIES:
-        selected = [(a, b) for a, b, v in papers if v.get('data-type') == category]
-        n = len(selected)
-        entries = [labelled_item(a, b, n-i, prefix, label) for i, (a, b) in enumerate(selected)]
+        subset = [(a,b,v) for a,b,v in papers if v['data-type'] == category]
+        used = set()
+        pending = []
+        for a, body, v in subset:
+            code = v.get('data-paper-number') or ''
+            number = int(code[1:]) if re.fullmatch(prefix + r'\d+', code) else None
+            if number in used:
+                raise ValueError('Duplicate publication identifier: ' + code)
+            if number is not None:
+                used.add(number)
+            pending.append((a, body, v, number))
+        next_number = max(used, default=0) + len(pending) - len(used)
+        for a, body, v, number in pending:
+            if number is None:
+                number = next_number
+                next_number -= 1
+            paper = details[v['id']]
+            key = PAPER_TOPICS[paper['theme']][0]
+            entry = labelled_item(a, body, number, prefix, label)
+            buckets[key].append((-paper['year'], entry))
+    groups = []
+    for key, name in PAPER_TOPICS:
+        if not buckets[key]:
+            continue
+        entries = [row[1] for row in sorted(buckets[key], key=lambda row: row[0])]
         groups.append(
-            f'<div class="publication-group" data-category="{category}" aria-labelledby="{category}-publications-title">\n'
-            f'<h2 id="{category}-publications-title">{label}</h2>\n'
-            f'<ol class="publication-list" reversed start="{n or 1}" role="list" aria-label="{label}">\n'
+            f'<div class="publication-group" data-category="{key}" aria-labelledby="{key}">\n'
+            f'<h2 id="{key}">{name}</h2>\n'
+            f'<ol class="publication-list" role="list" aria-label="{name}">\n'
             + '\n'.join(entries) + '\n</ol>\n</div>')
-    replacement = GROUP_BEGIN + '\n<div id="publication-list">\n' + '\n'.join(groups) + '\n</div>\n' + GROUP_END
+    source = re.sub(r'(<p class="results-count"[^>]*>).*?</p>',
+                    lambda m: m[1] + str(len(papers)) + ' publications</p>', source)
+    links = ' · '.join(f'<a href="#{key}">{name} ({len(buckets[key])})</a>'
+                       for key, name in PAPER_TOPICS if buckets[key])
+    replacement = GROUP_BEGIN + f'\n<nav id="publication-topics" aria-label="Jump to topic">{links}</nav>' + '\n<div id="publication-list">\n' + '\n'.join(groups) + '\n</div>\n' + GROUP_END
     if GROUP_BEGIN in source or GROUP_END in source:
         if source.count(GROUP_BEGIN) != 1 or source.count(GROUP_END) != 1:
             raise ValueError('Incomplete publication group markers')
@@ -180,7 +208,7 @@ def publications(source: str) -> str:
     source, count = re.subn(pattern, lambda _: replacement, source, flags=re.S)
     if count != 1:
         raise ValueError('Expected one complete publication-list container')
-    # Default to the complete, separately numbered categories, not a selected subset.
+    # Publication type remains an independent filter across topics.
     # Insert the magazine button when refreshing an older publication layout.
     if 'data-filter="magazine"' not in source:
         pattern = r'(<button\b[^>]*data-filter="journal"[^>]*>.*?</button>)'
@@ -448,22 +476,8 @@ HOME_FULL_MAP_START = '<!-- HOMEPAGE-PUBLICATIONS-MAP:START -->'
 HOME_FULL_MAP_END = '<!-- HOMEPAGE-PUBLICATIONS-MAP:END -->'
 PAGE_FULL_MAP_START = '<!-- PAGE-PUBLICATIONS-MAP:START -->'
 PAGE_FULL_MAP_END = '<!-- PAGE-PUBLICATIONS-MAP:END -->'
-FULL_MAP_SCRIPT = 'publications-map.js?v=all-papers-map-20261201-1'
+FULL_MAP_SCRIPT = 'publications-map.js?v=topics-20261228-1'
 FULL_MAP_CSS = 'publications-map.css?v=all-papers-map-20261013-1'
-
-PAPER_THEMES = {
-    'journal-covert-key-generation-2026': 3,
-    'journal-multiple-moving-targets-2026': 2,
-    'journal-continuous-outlier-2025': 1,
-    'journal-mac-rac-2025': 3,
-    'journal-sequential-outlier-2025': 1,
-    'journal-shannon-cipher-2025': 0,
-    'journal-sequence-matching-2024': 1,
-    'journal-gaussian-refinement-2023': 0,
-    'journal-gray-wyner-2017': 0,
-    'journal-successive-refinement-2017': 0,
-}
-
 
 def plain_text(fragment: str) -> str:
     """Extract the visible citation text without introducing new metadata."""
@@ -508,17 +522,7 @@ def publication_details(source: str) -> list[dict]:
             arxiv = re.search(
                 r'<a\b[^>]*href="([^"]+)"[^>]*class="publication-arxiv"',
                 body, flags=re.S)
-        topic = PAPER_THEMES.get(pub_id)
-        if topic is None:
-            words = title.lower()
-            if any(k in words for k in ('outlier', 'matching', 'classification', 'detection')):
-                topic = 1
-            elif any(k in words for k in ('questions', 'target', 'adaptive search')):
-                topic = 2
-            elif any(k in words for k in ('covert', 'secret key', 'multi-access', 'mac and rac')):
-                topic = 3
-            else:
-                topic = 0
+        topic = full_map_theme({'title': title})
         result.append({
             'id': pub_id,
             'number': str(values.get('data-paper-number') or ''),
@@ -577,6 +581,7 @@ def selected_tit_markup(publication_source: str) -> str:
             f'<a class="selected-tit-number" href="{href}">[{escape(number)}]</a>'
             f'<div class="selected-tit-citation">{body}</div></li>'
         )
+    entries.sort(key=lambda html: -int(re.search(r'\[J(\d+)\]', html)[1]))
     if len(entries) != 10:
         raise ValueError(
             f'Expected 10 eligible selected IEEE TIT articles, got {len(entries)}')
@@ -797,7 +802,9 @@ def news_events(publication_source: str, preprint_source: str,
                   if identity not in ledger_submissions)
     # Retain familiar historical summaries until their verified event dates are
     # recorded. The publication year is not presented as an online/acceptance date.
-    for paper in [p for p in papers if p['type'] == 'journal'][:3]:
+    journals = [p for p in papers if p['type'] == 'journal']
+    journals.sort(key=lambda p: int(p['number'][1:] or 0), reverse=True)
+    for paper in journals[:3]:
         if paper['id'] not in covered_publications:
             events.append({
                 'id': 'publication-summary-' + paper['id'], 'recordId': paper['id'],
@@ -907,35 +914,21 @@ def feature_scripts(source: str) -> str:
 
 def full_map_theme(paper: dict) -> int:
     """Group works by the research subject of the title (not journal quality)."""
-    title = paper['title'].lower()
-    # Query/search work is grouped together, including privacy-search tradeoffs.
-    if any(phrase in title for phrase in (
-            '20 questions', 'twenty questions', 'moving target',
-            'multiple targets', 'beam alignment', 'adaptive querying',
-            'adaptive noisy', 'querying')):
-        return 2
-    if any(phrase in title for phrase in (
-            'covert', 'secret', 'privacy', 'cipher', 'maximal leakage',
-            'key generation', 'physical-layer security')):
+    title = paper['title'].casefold()
+    if 'covert' in title:
         return 3
-    if any(phrase in title for phrase in (
-            'outlier', 'hypothesis testing', 'hypothesis test',
-            'statistical sequence matching', 'statistical classification',
-            'distributed detection', 'outlying sequence',
-            'identification with lossy recovery', 'm-ary classification',
-            'binary classification')):
+    if 'perception' in title or re.search(r'\brdp\b', title):
+        return 2
+    if any(word in title for word in (
+            'questions', 'adaptive querying', 'noisy search', 'outlier', 'outlying',
+            'matching', 'hypothesis test', 'classification', 'distributed detection',
+            'content identification')):
         return 1
-    if any(phrase in title for phrase in (
-            'source coding', 'rate-distortion', 'rate distortion',
-            'gray-wyner', 'wyner-ziv', 'successive refinement',
-            'joint source-channel', 'jscc', 'lossy recovery',
-            'lossy multi-connectivity', 'gaussian codebooks',
-            'streaming compression', 'streaming slepian-wolf',
-            'kaspi problem', 'multiple description coding',
-            'finite blocklength lossy', 'slepian-wolf',
-            'codebooks for arbitrary sources')):
-        return 0
-    return 4
+    if any(word in title for word in (
+            'wireless', 'fanet', 'otfs', 'satellite', 'space-air', 'space–air',
+            'drone', 'reflecting surface', 'uav', '6g ', 'terrestrial')):
+        return 4
+    return 0
 
 
 def build_full_publications_map_data(publications_page: str) -> tuple[str, int, int, int]:
@@ -946,7 +939,7 @@ def build_full_publications_map_data(publications_page: str) -> tuple[str, int, 
     if any(paper['type'] not in types for paper in papers):
         raise ValueError('Unknown publication type in publications map')
     for paper in papers:
-        paper['mapTheme'] = full_map_theme(paper)
+        paper['mapTheme'] = paper['theme']
         if not paper['number']:
             raise ValueError('Missing canonical publication number: ' + paper['id'])
     fields = ('id', 'number', 'title', 'authors', 'venue', 'year',

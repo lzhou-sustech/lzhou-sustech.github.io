@@ -2,9 +2,9 @@
 window.LZ_RESEARCH_GALLERY = [
   {
     "id": "coding",
-    "title": "Source Coding",
-    "headline": "Compression beyond first-order rates",
-    "question": "How much information is needed when descriptions are shared, refined, or constrained in length?",
+    "title": "Shannon Theory",
+    "headline": "Coding at finite blocklengths",
+    "question": "How does the available blocklength affect compression and communication rates?",
     "image": "source-coding.webp",
     "area": [
       1,
@@ -33,6 +33,21 @@ window.LZ_RESEARCH_GALLERY = [
         "title": "Achievable Refined Asymptotics for Successive Refinement Using Gaussian Codebooks",
         "year": 2023,
         "url": "https://arxiv.org/abs/2208.03926"
+      },
+      {
+        "title": "Achievable Second-Order Asymptotics for MAC and RAC with Additive Non-Gaussian Noise",
+        "year": 2025,
+        "url": "https://arxiv.org/abs/2410.10312"
+      },
+      {
+        "title": "The Dispersion of Broadcast Channels With Degraded Message Sets Using Spherical Codebooks",
+        "year": 2026,
+        "url": "https://arxiv.org/abs/2410.17540"
+      },
+      {
+        "title": "Successive Refinement of Shannon Cipher System Under Maximal Leakage",
+        "year": 2025,
+        "url": "https://arxiv.org/abs/2308.07203"
       }
     ],
     "contributions": [
@@ -62,14 +77,36 @@ window.LZ_RESEARCH_GALLERY = [
           31
         ],
         "paper": 2
+      },
+      {
+        "title": "Multiuser finite-blocklength theory",
+        "caption": "Second-order achievable rate regions quantify how decoding and non-Gaussian noise affect multiple-access, random-access, and broadcast channels.",
+        "focus": [
+          41,
+          27
+        ],
+        "paper": 4,
+        "image": "wireless-networks.webp",
+        "alt": "Short packet links connect a multiuser base, UAVs and satellite; a pilot beam diagnoses a coral defective reflecting-surface element beside sea and underwater nodes."
+      },
+      {
+        "title": "Leakage-aware compression",
+        "caption": "The asymptotically optimal normalized maximal-leakage region is characterized for successive refinement under partial-secrecy conditions.",
+        "focus": [
+          61,
+          70
+        ],
+        "paper": 6,
+        "image": "security-privacy.webp",
+        "alt": "Two transmitters communicate within ambient noise to a receiver holding two separate secret keys; a warden observes and coarse/fine reconstructions sit under a glass shield."
       }
     ]
   },
   {
     "id": "inference",
-    "title": "Statistical Inference",
-    "headline": "Inference with unknown distributions",
-    "question": "Which samples are anomalous, which sequences match, and when is there enough evidence to decide?",
+    "title": "Statistical Inference and Learning",
+    "headline": "From testing to noisy search",
+    "question": "How much evidence do we need to match sequences, detect outliers or locate a moving target?",
     "image": "statistical-inference.webp",
     "area": [
       0.5,
@@ -103,6 +140,36 @@ window.LZ_RESEARCH_GALLERY = [
         "title": "Exponentially Consistent Outlier Hypothesis Testing for Continuous Sequences",
         "year": 2025,
         "url": "https://arxiv.org/abs/2405.01161"
+      },
+      {
+        "title": "Resolution Limits for the Noisy Non-Adaptive 20 Questions Problem",
+        "year": 2021,
+        "url": "https://arxiv.org/abs/2004.07231"
+      },
+      {
+        "title": "Resolution Limits of Non-Adaptive 20 Questions Search for Multiple Targets",
+        "year": 2022,
+        "url": "https://arxiv.org/abs/2101.06843"
+      },
+      {
+        "title": "Resolution Limits of Non-Adaptive 20 Questions Search for a Moving Target",
+        "year": 2023,
+        "url": "https://arxiv.org/abs/2206.08884"
+      },
+      {
+        "title": "Resolution Limits of Non-Adaptive 20 Questions Estimation for Tracking Multiple Moving Targets",
+        "year": 2026,
+        "url": "https://arxiv.org/abs/2507.02274"
+      },
+      {
+        "title": "Achievable Resolution Limits for the Noisy Adaptive 20 Questions Problem",
+        "year": 2021,
+        "url": "https://arxiv.org/abs/2105.00265"
+      },
+      {
+        "title": "Privacy-Utility Tradeoff for Hypothesis Testing Over A Noisy Channel",
+        "year": 2021,
+        "url": "https://arxiv.org/abs/2006.02869"
       }
     ],
     "contributions": [
@@ -132,50 +199,7 @@ window.LZ_RESEARCH_GALLERY = [
           54
         ],
         "paper": 3
-      }
-    ]
-  },
-  {
-    "id": "search",
-    "title": "Noisy Search",
-    "headline": "Finding targets through noisy questions",
-    "question": "How accurately can a few noisy questions locate a target?",
-    "image": "noisy-search.webp",
-    "area": [
-      54,
-      2,
-      44,
-      36
-    ],
-    "alt": "Parallel glass query maps and an adaptive branching sequence narrow uncertainty around moving boat and rover targets.",
-    "papers": [
-      {
-        "title": "Resolution Limits for the Noisy Non-Adaptive 20 Questions Problem",
-        "year": 2021,
-        "url": "https://arxiv.org/abs/2004.07231"
       },
-      {
-        "title": "Resolution Limits of Non-Adaptive 20 Questions Search for Multiple Targets",
-        "year": 2022,
-        "url": "https://arxiv.org/abs/2101.06843"
-      },
-      {
-        "title": "Resolution Limits of Non-Adaptive 20 Questions Search for a Moving Target",
-        "year": 2023,
-        "url": "https://arxiv.org/abs/2206.08884"
-      },
-      {
-        "title": "Resolution Limits of Non-Adaptive 20 Questions Estimation for Tracking Multiple Moving Targets",
-        "year": 2026,
-        "url": "https://arxiv.org/abs/2507.02274"
-      },
-      {
-        "title": "Achievable Resolution Limits for the Noisy Adaptive 20 Questions Problem",
-        "year": 2021,
-        "url": "https://arxiv.org/abs/2105.00265"
-      }
-    ],
-    "contributions": [
       {
         "title": "Finite-query resolution limits",
         "caption": "Non-asymptotic bounds and second-order approximations for non-adaptive search with query-dependent noise.",
@@ -183,7 +207,9 @@ window.LZ_RESEARCH_GALLERY = [
           26,
           16
         ],
-        "paper": 0
+        "paper": 5,
+        "image": "noisy-search.webp",
+        "alt": "Parallel glass query maps and an adaptive branching sequence narrow uncertainty around moving boat and rover targets."
       },
       {
         "title": "Adaptive querying and stopping",
@@ -192,7 +218,9 @@ window.LZ_RESEARCH_GALLERY = [
           77,
           18
         ],
-        "paper": 4
+        "paper": 9,
+        "image": "noisy-search.webp",
+        "alt": "Parallel glass query maps and an adaptive branching sequence narrow uncertainty around moving boat and rover targets."
       },
       {
         "title": "Multiple and moving targets",
@@ -201,15 +229,67 @@ window.LZ_RESEARCH_GALLERY = [
           65,
           56
         ],
-        "paper": 3
+        "paper": 8,
+        "image": "noisy-search.webp",
+        "alt": "Parallel glass query maps and an adaptive branching sequence narrow uncertainty around moving boat and rover targets."
       }
     ]
   },
   {
+    "id": "rdp",
+    "headline": "Reconstructing correlated sources",
+    "question": "How much can two decoders share when each reconstruction must also match its source distribution?",
+    "image": "topics.webp",
+    "alt": "Three views of a mountain lake illustrate the difference between coarse and detailed reconstruction.",
+    "area": [
+      54,
+      2,
+      44,
+      36
+    ],
+    "papers": [
+      {
+        "title": "Rate-Distortion-Perception Tradeoff for the Gray-Wyner Problem",
+        "year": 2026,
+        "url": "https://arxiv.org/abs/2601.11257"
+      }
+    ],
+    "contributions": [
+      {
+        "title": "Common and private messages",
+        "caption": "The encoder observes two correlated sources. Each decoder receives one common message and its own private message to reconstruct its source.",
+        "paper": 0,
+        "focus": [
+          23,
+          44
+        ]
+      },
+      {
+        "title": "Two measures of fidelity",
+        "caption": "Distortion compares a reconstruction with its original. Perception measures how closely the distribution of reconstructed sequences matches the source distribution.",
+        "paper": 0,
+        "focus": [
+          50,
+          44
+        ]
+      },
+      {
+        "title": "Optimal rate region",
+        "caption": "We characterize the first-order rate region. A mutual information term determines the common rate, and two conditional rate–distortion–perception functions determine the private rates.",
+        "paper": 0,
+        "focus": [
+          79,
+          44
+        ]
+      }
+    ],
+    "title": "Rate–Distortion–Perception Theory"
+  },
+  {
     "id": "security",
-    "title": "Security & Privacy",
-    "headline": "Security under observation",
-    "question": "How can information be useful, secret, and hard to detect?",
+    "title": "Covert Communication",
+    "headline": "Communication under observation",
+    "question": "How can users send messages or generate keys while making transmission difficult to detect?",
     "image": "security-privacy.webp",
     "area": [
       31,
@@ -225,19 +305,14 @@ window.LZ_RESEARCH_GALLERY = [
         "url": "https://arxiv.org/abs/2504.05828"
       },
       {
-        "title": "Successive Refinement of Shannon Cipher System Under Maximal Leakage",
-        "year": 2025,
-        "url": "https://arxiv.org/abs/2308.07203"
-      },
-      {
-        "title": "Privacy-Utility Tradeoff for Hypothesis Testing Over A Noisy Channel",
-        "year": 2021,
-        "url": "https://arxiv.org/abs/2006.02869"
-      },
-      {
         "title": "Collaborative Secret and Covert Communications for Multi-User Multi-Antenna Uplink UAV Systems: Design and Optimization",
         "year": 2025,
         "url": "https://arxiv.org/abs/2407.05738"
+      },
+      {
+        "title": "Channel Inversion Power Control-Aided Multi-User Secret and Covert UAV Communications",
+        "year": 2026,
+        "url": "https://ieeexplore.ieee.org/document/11355736/"
       }
     ],
     "contributions": [
@@ -251,30 +326,30 @@ window.LZ_RESEARCH_GALLERY = [
         "paper": 0
       },
       {
-        "title": "Leakage-aware compression",
-        "caption": "The asymptotically optimal normalized maximal-leakage region is characterized for successive refinement under partial-secrecy conditions.",
+        "title": "Collaborative transmission",
+        "caption": "In a multiuser UAV uplink, users coordinate their transmissions to support both secret and covert communication.",
+        "paper": 1,
         "focus": [
-          61,
-          70
-        ],
-        "paper": 1
+          32,
+          44
+        ]
       },
       {
-        "title": "Privacy–utility limits",
-        "caption": "An exact asymptotic tradeoff and strong converse connect private information leakage to hypothesis-testing performance over a noisy channel.",
+        "title": "Power control",
+        "caption": "Channel inversion adjusts transmit power in response to channel conditions. We study how it affects secret and covert UAV links.",
+        "paper": 2,
         "focus": [
-          39,
-          35
-        ],
-        "paper": 2
+          68,
+          40
+        ]
       }
     ]
   },
   {
     "id": "wireless",
-    "title": "Wireless Networks",
-    "headline": "From short packets to integrated networks",
-    "question": "How should short-packet and integrated networks be designed?",
+    "title": "Wireless Communications",
+    "headline": "Wireless links and low-altitude networks",
+    "question": "How can wireless systems diagnose faults, schedule users and connect aircraft?",
     "image": "wireless-networks.webp",
     "area": [
       71,
@@ -284,16 +359,6 @@ window.LZ_RESEARCH_GALLERY = [
     ],
     "alt": "Short packet links connect a multiuser base, UAVs and satellite; a pilot beam diagnoses a coral defective reflecting-surface element beside sea and underwater nodes.",
     "papers": [
-      {
-        "title": "Achievable Second-Order Asymptotics for MAC and RAC with Additive Non-Gaussian Noise",
-        "year": 2025,
-        "url": "https://arxiv.org/abs/2410.10312"
-      },
-      {
-        "title": "The Dispersion of Broadcast Channels With Degraded Message Sets Using Spherical Codebooks",
-        "year": 2026,
-        "url": "https://arxiv.org/abs/2410.17540"
-      },
       {
         "title": "Over-the-Air Diagnosis of Defective Elements in Intelligent Reflecting Surface",
         "year": 2026,
@@ -305,21 +370,12 @@ window.LZ_RESEARCH_GALLERY = [
         "url": "https://arxiv.org/abs/2210.12920"
       },
       {
-        "title": "Collaborative Secret and Covert Communications for Multi-User Multi-Antenna Uplink UAV Systems: Design and Optimization",
-        "year": 2025,
-        "url": "https://arxiv.org/abs/2407.05738"
+        "title": "Low-Altitude Wireless Networks: A Comprehensive Survey",
+        "year": 2026,
+        "url": "https://arxiv.org/abs/2509.11607"
       }
     ],
     "contributions": [
-      {
-        "title": "Multiuser finite-blocklength theory",
-        "caption": "Second-order achievable rate regions quantify how decoding and non-Gaussian noise affect multiple-access, random-access, and broadcast channels.",
-        "focus": [
-          41,
-          27
-        ],
-        "paper": 0
-      },
       {
         "title": "Over-the-air fault diagnosis",
         "caption": "Noisy twenty-questions methods identify defective intelligent-reflecting-surface elements from reflected pilot measurements.",
@@ -327,16 +383,25 @@ window.LZ_RESEARCH_GALLERY = [
           18,
           49
         ],
-        "paper": 2
+        "paper": 0
       },
       {
-        "title": "Integrated-network design",
-        "caption": "Low-complexity satellite–terrestrial scheduling and collaborative UAV communication designs connect performance analysis to resource allocation.",
+        "title": "Satellite and terrestrial links",
+        "caption": "We study how to schedule uplink users efficiently in a network that combines satellite and terrestrial links.",
+        "paper": 1,
         "focus": [
-          81,
-          15
-        ],
-        "paper": 3
+          63,
+          21
+        ]
+      },
+      {
+        "title": "Low-altitude networks",
+        "caption": "Our survey examines the communication requirements and network architectures that support low-altitude flight.",
+        "paper": 2,
+        "focus": [
+          46,
+          34
+        ]
       }
     ]
   }
