@@ -104,9 +104,9 @@ window.LZ_RESEARCH_GALLERY = [
   },
   {
     "id": "inference",
-    "title": "Statistical Inference and Learning",
-    "headline": "From testing to noisy search",
-    "question": "How much evidence do we need to match sequences, detect outliers or locate a moving target?",
+    "title": "Statistical Inference",
+    "headline": "Matching sequences and detecting outliers",
+    "question": "How much evidence do we need to classify observations, match sequences or identify outliers?",
     "image": "statistical-inference.webp",
     "area": [
       0.5,
@@ -142,31 +142,6 @@ window.LZ_RESEARCH_GALLERY = [
         "url": "https://arxiv.org/abs/2405.01161"
       },
       {
-        "title": "Resolution Limits for the Noisy Non-Adaptive 20 Questions Problem",
-        "year": 2021,
-        "url": "https://arxiv.org/abs/2004.07231"
-      },
-      {
-        "title": "Resolution Limits of Non-Adaptive 20 Questions Search for Multiple Targets",
-        "year": 2022,
-        "url": "https://arxiv.org/abs/2101.06843"
-      },
-      {
-        "title": "Resolution Limits of Non-Adaptive 20 Questions Search for a Moving Target",
-        "year": 2023,
-        "url": "https://arxiv.org/abs/2206.08884"
-      },
-      {
-        "title": "Resolution Limits of Non-Adaptive 20 Questions Estimation for Tracking Multiple Moving Targets",
-        "year": 2026,
-        "url": "https://arxiv.org/abs/2507.02274"
-      },
-      {
-        "title": "Achievable Resolution Limits for the Noisy Adaptive 20 Questions Problem",
-        "year": 2021,
-        "url": "https://arxiv.org/abs/2105.00265"
-      },
-      {
         "title": "Privacy-Utility Tradeoff for Hypothesis Testing Over A Noisy Channel",
         "year": 2021,
         "url": "https://arxiv.org/abs/2006.02869"
@@ -199,7 +174,50 @@ window.LZ_RESEARCH_GALLERY = [
           54
         ],
         "paper": 3
+      }
+    ]
+  },
+  {
+    "id": "learning",
+    "title": "Statistical Learning",
+    "headline": "Learning through noisy questions",
+    "question": "How precisely can we locate and track targets when the answers to yes-or-no questions can be wrong?",
+    "image": "noisy-search.webp",
+    "area": [
+      0.5,
+      66,
+      30,
+      33
+    ],
+    "alt": "Parallel glass query maps and an adaptive branching sequence narrow uncertainty around moving boat and rover targets.",
+    "papers": [
+      {
+        "title": "Resolution Limits for the Noisy Non-Adaptive 20 Questions Problem",
+        "year": 2021,
+        "url": "https://arxiv.org/abs/2004.07231"
       },
+      {
+        "title": "Resolution Limits of Non-Adaptive 20 Questions Search for Multiple Targets",
+        "year": 2022,
+        "url": "https://arxiv.org/abs/2101.06843"
+      },
+      {
+        "title": "Resolution Limits of Non-Adaptive 20 Questions Search for a Moving Target",
+        "year": 2023,
+        "url": "https://arxiv.org/abs/2206.08884"
+      },
+      {
+        "title": "Resolution Limits of Non-Adaptive 20 Questions Estimation for Tracking Multiple Moving Targets",
+        "year": 2026,
+        "url": "https://arxiv.org/abs/2507.02274"
+      },
+      {
+        "title": "Achievable Resolution Limits for the Noisy Adaptive 20 Questions Problem",
+        "year": 2021,
+        "url": "https://arxiv.org/abs/2105.00265"
+      }
+    ],
+    "contributions": [
       {
         "title": "Finite-query resolution limits",
         "caption": "Non-asymptotic bounds and second-order approximations for non-adaptive search with query-dependent noise.",
@@ -207,9 +225,7 @@ window.LZ_RESEARCH_GALLERY = [
           26,
           16
         ],
-        "paper": 5,
-        "image": "noisy-search.webp",
-        "alt": "Parallel glass query maps and an adaptive branching sequence narrow uncertainty around moving boat and rover targets."
+        "paper": 0
       },
       {
         "title": "Adaptive querying and stopping",
@@ -218,9 +234,7 @@ window.LZ_RESEARCH_GALLERY = [
           77,
           18
         ],
-        "paper": 9,
-        "image": "noisy-search.webp",
-        "alt": "Parallel glass query maps and an adaptive branching sequence narrow uncertainty around moving boat and rover targets."
+        "paper": 4
       },
       {
         "title": "Multiple and moving targets",
@@ -229,9 +243,7 @@ window.LZ_RESEARCH_GALLERY = [
           65,
           56
         ],
-        "paper": 8,
-        "image": "noisy-search.webp",
-        "alt": "Parallel glass query maps and an adaptive branching sequence narrow uncertainty around moving boat and rover targets."
+        "paper": 3
       }
     ]
   },

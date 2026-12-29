@@ -5,7 +5,7 @@
 .rg-heading h2{border:0;margin:0;padding:0;color:var(--rg-text);font-family:inherit;letter-spacing:-.035em}.rg-help{font-size:11px;color:var(--rg-muted);white-space:nowrap;margin:0;display:flex;align-items:center;gap:7px}.rg-live-dot{width:5px;height:5px;border-radius:50%;background:#9ee4ff;box-shadow:0 0 12px #7bd7ff}
 .rg-world{position:relative;aspect-ratio:1672/941;background:#051322}.rg-world>img{width:100%;height:100%;object-fit:cover;display:block}.rg-hotspot{position:absolute;border:1px solid transparent;border-radius:18px;background:transparent;color:var(--rg-text);padding:0;transition:background .25s,border-color .25s,box-shadow .25s;cursor:pointer}.rg-hotspot:hover,.rg-hotspot:focus-visible{border-color:#a8dcff70;background:#9adaff0b;box-shadow:inset 0 0 40px #83ccff16,0 0 35px #64beff1a;outline:2px solid #a8e1ff;outline-offset:2px}
 .rg-hotspot span{position:absolute;bottom:7%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;white-space:nowrap;padding:7px 12px;border:1px solid #87b8d95c;background:#061422e8;border-radius:30px;font-size:10px;box-shadow:0 6px 15px #0005;transition:background .2s,transform .2s}.rg-hotspot:hover span{background:#16344c;transform:translateX(-50%) translateY(-3px)}.rg-hotspot b{font-size:12px;font-weight:400;color:#9cdbff}
-.rg-themes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:0 15px;border-top:1px solid var(--rg-line)}.rg-theme{display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;line-height:1.3;color:#bbd0e4;border:0;background:transparent;padding:18px 4px;border-bottom:2px solid transparent;text-align:center}.rg-theme:hover,.rg-theme:focus-visible{color:white;border-bottom-color:var(--rg-accent);background:#142a3a}.rg-theme em{font-size:9px;color:#6f97b6;font-style:normal}.rg-footer{display:flex;justify-content:space-between;gap:14px;padding:13px 26px;border-top:1px solid var(--rg-line);color:#829bb1;font-size:10px}.rg-footer a{text-decoration:none}
+.rg-themes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0 15px;border-top:1px solid var(--rg-line)}.rg-theme{display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;line-height:1.3;color:#bbd0e4;border:0;background:transparent;padding:18px 4px;border-bottom:2px solid transparent;text-align:center}.rg-theme:hover,.rg-theme:focus-visible{color:white;border-bottom-color:var(--rg-accent);background:#142a3a}.rg-theme em{font-size:9px;color:#6f97b6;font-style:normal}.rg-footer{display:flex;justify-content:space-between;gap:14px;padding:13px 26px;border-top:1px solid var(--rg-line);color:#829bb1;font-size:10px}.rg-footer a{text-decoration:none}
 .rg-dialog{background:var(--rg-bg);border:1px solid #38546b;border-radius:22px;width:min(1220px,95vw);max-width:1220px;max-height:94dvh;padding:0;overflow:auto;box-shadow:0 30px 120px #000a;scrollbar-color:#375c77 #061220}.rg-dialog:not([open]){display:none}.rg-dialog::backdrop{background:#020811dd;backdrop-filter:blur(12px)}
 .rg-dialog-top{position:sticky;top:0;z-index:8;background:#071522f5;display:flex;align-items:center;justify-content:space-between;padding:13px 23px;border-bottom:1px solid var(--rg-line);backdrop-filter:blur(16px)}.rg-dialog-top p{margin:0;font-size:10px;letter-spacing:.15em;color:#9ebad0;text-transform:uppercase}.rg-close{width:35px;height:35px;background:#172c40;border:1px solid #426079;border-radius:50%;color:white;font-size:23px;line-height:1}.rg-close:hover{background:#33526b}
 .rg-modal-heading{padding:24px 32px 20px}.rg-modal-heading h2{font:500 clamp(27px,4vw,43px)/1.1 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:-.04em;border:0;color:#eff8ff;margin:0 0 10px;padding:0}.rg-modal-heading p{color:#adc3d6;font-size:14px;margin:0}
@@ -32,6 +32,14 @@
 .rg-hotspot i{font-size:11px}
 .rg-gallery .rg-themes{grid-template-columns:1fr 1fr}
 .rg-gallery .rg-theme{flex-direction:row;text-align:left;justify-content:flex-start;font-size:12px;padding:10px 8px;gap:7px}
-.rg-gallery .rg-theme:last-child{grid-column:1/-1}
+.rg-gallery .rg-theme:last-child:nth-child(odd){grid-column:1/-1}
 .rg-insight .rg-lenses{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* The sixth scene fills the lower-left area of the panoramic illustration. */
+.rg-scene-learning::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:url("assets/research-gallery/noisy-search.webp") center/cover no-repeat;
+  mask-image:radial-gradient(ellipse 68% 65% at 48% 52%,#000 50%,transparent 78%);
+}
+.rg-scene-learning span{bottom:4%}

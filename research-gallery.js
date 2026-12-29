@@ -1,7 +1,7 @@
 /* Static, dependency-free gallery for GitHub Pages. Data lives in research-gallery-data.js. */
 (() => {
   'use strict';
-  const themes = window.LZ_RESEARCH_GALLERY;
+  const themes = window.LZ_RESEARCH_GALLERY?.filter(theme => theme.papers.length > 0);
   if (!Array.isArray(themes) || !themes.length) return;
   const escape = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   const roots = document.querySelectorAll('[data-research-gallery]');
@@ -72,8 +72,8 @@
   dialog.addEventListener('click',event=>{if(event.target!==dialog)return;const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();});
   roots.forEach(root=>{
     root.classList.add('rg-gallery');
-    root.innerHTML=`<div class="rg-heading"><div><p class="rg-eyebrow">Five connected research directions</p><h2>Explore my research</h2></div><p class="rg-help"><span class="rg-live-dot"></span>Click a scene to explore</p></div>
-      <div class="rg-world"><img src="assets/research-gallery/topics.webp" width="1672" height="941" loading="lazy" alt="A prism links a source encoder, an inference lens, image reconstructions, a covert key and wireless links.">${themes.map((theme,i)=>`<button class="rg-hotspot" style="left:${theme.area[0]}%;top:${theme.area[1]}%;width:${theme.area[2]}%;height:${theme.area[3]}%" type="button" data-theme="${i}" aria-label="Explore ${escape(theme.title)}" aria-haspopup="dialog"><span><i>0${i+1}</i>${escape(theme.title)} <b>↗</b></span></button>`).join('')}</div>
+    root.innerHTML=`<div class="rg-heading"><div><p class="rg-eyebrow">Research in Pictures</p><h2>Explore my research</h2></div><p class="rg-help"><span class="rg-live-dot"></span>Click a scene to explore</p></div>
+      <div class="rg-world"><img src="assets/research-gallery/topics.webp" width="1672" height="941" loading="lazy" alt="A prism connects source coding, statistical inference, image reconstruction, covert communication and wireless links.">${themes.map((theme,i)=>`<button class="rg-hotspot rg-scene-${escape(theme.id)}" style="left:${theme.area[0]}%;top:${theme.area[1]}%;width:${theme.area[2]}%;height:${theme.area[3]}%" type="button" data-theme="${i}" aria-label="Explore ${escape(theme.title)}" aria-haspopup="dialog"><span><i>0${i+1}</i>${escape(theme.title)} <b>↗</b></span></button>`).join('')}</div>
       <div class="rg-themes" aria-label="Research areas">${themes.map((theme,i)=>`<button type="button" class="rg-theme" data-theme="${i}" aria-haspopup="dialog"><em>0${i+1}</em>${escape(theme.title)}</button>`).join('')}</div>
       <div class="rg-footer"><span>Fundamental limits · Algorithms · System design</span><a href="publications.html">Publications ↗</a></div>`;
     root.querySelectorAll('[data-theme]').forEach(button=>button.addEventListener('click',()=>showTheme(Number(button.dataset.theme),button)));
