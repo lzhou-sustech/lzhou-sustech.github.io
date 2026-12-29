@@ -3,7 +3,8 @@
 
 Run after maintain_public_site.py. Publications retain descending category
 numbers. Preprints and working papers are numbered within each topic by
-first submission and first upload, respectively. Only News
+first submission and first upload, respectively, except for the curated
+Statistical Inference and Learning working papers. Only News
 and arXiv preprints use the rolling two-year display window.
 """
 from __future__ import annotations
@@ -407,13 +408,35 @@ def preprints(source: str, *, as_of: date | None = None, working: bool = False) 
     opening = f'<ol{attributes} role="list">'
     replacement = opening + '\n</ol>'
     if working:
-        intro = 'Within each topic, papers are numbered from 1 in order of first upload, oldest first.'
+        intro = 'Numbering starts at 1 within each topic.'
     else:
         intro = ('This page lists arXiv preprints submitted or revised in the past two years. '
                  'Within each topic, numbering starts at 1 and follows the first submission date, oldest first. '
                  'See also <a href="working-papers.html">Working Papers</a>.')
     groups = {key: [] for key, _ in PAPER_TOPICS}
-    for order, (_, a, body, _) in enumerate(dated, start=1):
+    # Keep chronological metadata and the latest link independent of display order.
+    display = list(enumerate(dated, start=1))
+    if working:
+        ranked = (
+            'working-sequence-matching-temporal-within-database-dependence-2026',
+            'working-sequential-outlier-testing-bandit-feedback-2026',
+            'working-sequence-matching-exponential-family-2026',
+            'working-continuous-sequence-matching-memory-2026',
+            'working-discrete-sequence-matching-combined-2026',
+            'working-sequential-sequence-matching-controlled-sampling-2026',
+            'working-continuous-sequence-matching-fixed-length-2026',
+            'working-continuous-outlier-hypothesis-testing-exact-ld-2026',
+            'working-discrete-sequence-matching-memory-2026',
+            'working-continuous-sequence-matching-exact-ld-2026',
+        )
+        ranks = {key: i for i, key in enumerate(ranked)}
+        # Stable sorting leaves other topics chronological. New inference
+        # papers follow the ranked entries, ahead of Twenty Questions.
+        def display_rank(item):
+            key = item[1][3]
+            return ranks.get(key, len(ranked) + int('twenty-questions' in key))
+        display.sort(key=display_rank)
+    for order, (_, a, body, _) in display:
         group = groups[paper_topic(body)]
         a = remove_attrs(a, 'data-upload-order') + f' data-upload-order="{order}"'
         group.append(labelled_item(a, body, len(group) + 1, '', label))
