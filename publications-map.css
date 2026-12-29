@@ -78,3 +78,14 @@
  .full-map-paper-results{max-height:none;overflow:visible}
  .full-map-fallback{display:none!important}
 }
+
+/* Keep topics aligned with the SVG rows while the year columns scroll. */
+.full-map-mobile{display:flex;align-items:flex-start}
+.full-map-mobile .full-map-viewport{min-width:0;scrollbar-width:thin}
+.full-map-mobile .full-map-svg{min-width:0;width:648px;max-width:none;overflow:hidden}
+.full-map-mobile .full-map-year-label{font-size:14px}
+.full-map-topics{position:relative;flex:none;width:clamp(111px,31vw,152px)}
+.full-map-topic{position:absolute;box-sizing:border-box;display:flex;align-items:center;inset-inline:0;padding:0 5px 0 7px;border-left:3px solid;border-radius:5px 0 0 5px;background:#f8fafc;color:#344c67;font:600 11px/1.23 Arial,Helvetica,sans-serif;overflow-wrap:anywhere}
+.full-map-topic:nth-child(even){background:#f0f5fa}
+.full-map-swipe{margin:4px 0 0;text-align:right;color:#52647e;font:12px/1.4 Arial,Helvetica,sans-serif}
+@media(min-width:390px){.full-map-topic{font-size:12px}}

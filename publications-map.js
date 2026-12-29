@@ -137,7 +137,12 @@
         filters.append(button);
       });
     };
+    const compact=matchMedia('screen and (max-width:950px)');
+    let mapObserver;
     const renderMap=()=>{
+      mapObserver?.disconnect();
+      const mobile=compact.matches;
+      const topics=el('div','full-map-topics');
       chart.replaceChildren();
       const rows=visiblePapers(),bins=grouped(rows);
       const present=new Set(rows.map(p=>p.mapTheme));
@@ -146,7 +151,7 @@
       const height=95+active.length*92;
       const viewport=el('div','full-map-viewport');
       const picture=svg('svg',{
-        viewBox:'0 0 1000 '+height,width:1000,height,
+        viewBox:(mobile?'190 0 810 ':'0 0 1000 ')+height,width:mobile?810:1000,height,
         class:'full-map-svg',role:'group',
         'aria-label':'Publications by year and topic; each numbered circle shows the number of papers.'
       });
@@ -155,9 +160,17 @@
         const cy=yTheme(i);
         picture.append(svg('rect',{x:1,y:cy-38,width:998,height:77,rx:10,
                                  class:row%2?'full-map-band full-map-band-alt':'full-map-band'}));
-        picture.append(svg('rect',{x:11,y:cy-18,width:5,height:38,rx:3,fill:t.color}));
-        t.short.forEach((line,j)=>picture.append(svg('text',{x:29,y:cy+5+(j-(t.short.length-1)/2)*18,
-                           class:'full-map-theme-label'},line)));
+        if(mobile){
+          const label=el('div','full-map-topic',t.name);
+          label.style.borderColor=t.color;
+          label.style.top=(cy-38)*100/height+'%';
+          label.style.height=77*100/height+'%';
+          topics.append(label);
+        }else{
+          picture.append(svg('rect',{x:11,y:cy-18,width:5,height:38,rx:3,fill:t.color}));
+          t.short.forEach((line,j)=>picture.append(svg('text',{x:29,y:cy+5+(j-(t.short.length-1)/2)*18,
+                             class:'full-map-theme-label'},line)));
+        }
         picture.append(svg('line',{x1:228,y1:cy,x2:962,y2:cy,class:'full-map-baseline'}));
       });
       years.forEach(y=>{
@@ -193,7 +206,30 @@
         picture.append(node);
       });
       viewport.append(picture);
-      chart.append(viewport);
+      if(mobile){
+        const frame=el('div','full-map-mobile');
+        const hint=el('p','full-map-swipe','Swipe to explore years ↔');
+        frame.append(topics,viewport);
+        chart.append(hint,frame);
+        // Wait for layout, including when filters change in list view.
+        let lastWidth=0;
+        mapObserver=new ResizeObserver(()=>{
+          const width=frame.clientWidth;
+          if(!width||width===lastWidth)return;
+          lastWidth=width;
+          // Fit complete year columns at the resting position.
+          const scale=picture.clientWidth/810;
+          const step=(xYear(yearMin+1)-xYear(yearMin))*scale;
+          const margin=45*scale-step/2;
+          const columns=Math.max(1,Math.floor((width-112-margin)/step));
+          topics.style.width=Math.min(180,width-columns*step-margin)+'px';
+          topics.style.height=picture.getBoundingClientRect().height+'px';
+          hint.hidden=viewport.scrollWidth<=width;
+          const year=Number(selectedKey.split('|')[1])||Math.max(...rows.map(p=>p.year));
+          viewport.scrollLeft=(xYear(year)-190)*scale-viewport.clientWidth+45*scale;
+        });
+        mapObserver.observe(frame);
+      }else chart.append(viewport);
       const binsSorted=[...bins.entries()].sort((a,b)=>{
         const aYear=Number(a[0].split('|')[1]),bYear=Number(b[0].split('|')[1]);
         return bYear-aYear||b[1].length-a[1].length;
@@ -225,6 +261,11 @@
       buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fullMapMode===next)));
     };
     buttons.forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.fullMapMode)));
+    compact.addEventListener('change',()=>{
+      const paper=selectedPaperId;
+      renderMap();
+      if(mode==='list'&&paper)showPaper(papers.find(p=>p.id===paper));
+    });
     renderFilters();renderMap();renderList();setMode('map');
     host.classList.add('full-map-ready');
   });

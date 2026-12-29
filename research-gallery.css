@@ -43,3 +43,8 @@
   mask-image:radial-gradient(ellipse 68% 65% at 48% 52%,#000 50%,transparent 78%);
 }
 .rg-scene-learning span{bottom:4%}
+
+@media screen and (max-width:950px){
+ .rg-theme em{flex:none;white-space:nowrap}
+ .rg-footer a{white-space:nowrap}
+}
