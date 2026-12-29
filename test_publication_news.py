@@ -9,6 +9,7 @@ import unittest
 from unittest.mock import patch
 
 import update_page_presentation as presentation
+import maintain_public_site as maintenance
 
 
 PUBLICATIONS = '''<ul>
@@ -362,8 +363,8 @@ class PublicationNewsTests(unittest.TestCase):
 
     def test_publication_topics_and_map_agree(self):
         source = Path(__file__).with_name('publications.html').read_text(encoding='utf-8')
-        page = presentation.publications(source)
-        self.assertEqual(page, presentation.publications(page))
+        page = presentation.publications(source, view='topics')
+        self.assertEqual(page, presentation.publications(page, view='topics'))
         records = json.loads(presentation.build_full_publications_map_data(page)[0])
         by_id = {row['id']: row for row in records}
         self.assertEqual(len({r['number'] for r in records}), len(records))
@@ -379,9 +380,53 @@ class PublicationNewsTests(unittest.TestCase):
                 seen.add(paper['id'])
         self.assertEqual(seen, set(by_id))
 
+    def test_publication_views_share_citations_numbers_and_year_order(self):
+        source = Path(__file__).with_name('publications.html').read_text(encoding='utf-8')
+        year = presentation.publications(source, view='year')
+        topics = presentation.publications(year, view='topics')
+        def records(markup):
+            return {v['id']: (body, v['data-paper-number'], v['data-type'],
+                              v.get('data-status'), v.get('data-selected'))
+                    for _, body, v in presentation.items(markup, 'publication')}
+        self.assertEqual(records(year), records(topics))
+        self.assertEqual(records(year), records(source))
+        groups = year.split('<div class="publication-group"')[1:]
+        self.assertEqual([g.split('data-category="')[1].split('"')[0] for g in groups],
+                         [key for key, _, _ in presentation.CATEGORIES])
+        for group in groups:
+            key = group.split('data-category="')[1].split('"')[0]
+            papers = presentation.publication_details(group)
+            self.assertTrue(all(p['type'] == key for p in papers))
+            self.assertEqual([p['year'] for p in papers],
+                             sorted((p['year'] for p in papers), reverse=True))
+        self.assertIn('Publications (by year)', year)
+        self.assertIn('Publications (by topics)', topics)
+        self.assertIn('id="publication-topic-links"', year)
+        self.assertNotIn('id="publication-topic-links"', topics)
+        self.assertEqual(year, presentation.publications(topics, view='year'))
+
+    def test_navigation_bootstraps_the_topics_page(self):
+        source = Path(__file__).resolve().parent
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory)
+            for _, name, _ in maintenance.PAGES:
+                if name != 'publications-by-topics.html':
+                    (target / name).write_text((source / name).read_text(encoding='utf-8'),
+                                               encoding='utf-8')
+            with patch.object(maintenance, 'ROOT', target), contextlib.redirect_stdout(io.StringIO()):
+                maintenance.main()
+                pages = {name: (target / name).read_text(encoding='utf-8')
+                         for _, name, _ in maintenance.PAGES}
+                maintenance.validate(pages)
+            self.assertEqual(len(pages), 8)
+            for markup in pages.values():
+                self.assertIn('>Publications (by year)</a>', markup)
+                self.assertIn('>Publications (by topics)</a>', markup)
+
     def test_real_page_generation_is_idempotent_and_preserves_citations(self):
         source = Path(__file__).resolve().parent
-        names = ('index.html', 'preprints.html', 'working-papers.html', 'publications.html')
+        names = ('index.html', 'preprints.html', 'working-papers.html', 'publications.html',
+                 'publications-by-topics.html')
         with tempfile.TemporaryDirectory() as directory:
             target = Path(directory)
             for name in names:
@@ -391,6 +436,9 @@ class PublicationNewsTests(unittest.TestCase):
             with patch.object(presentation, 'ROOT', target), contextlib.redirect_stdout(io.StringIO()):
                 presentation.main()
                 first = {name: (target / name).read_bytes() for name in names}
+                # A stale derived copy is rebuilt from the canonical citations.
+                (target / 'publications-by-topics.html').write_text('stale derived page',
+                                                                  encoding='utf-8')
                 presentation.main()
             self.assertEqual(first, {name: (target / name).read_bytes() for name in names})
             self.assertEqual(json.loads((target / 'publication-news.json').read_text()), ledger())

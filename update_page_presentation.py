@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Maintain the bibliography, paper lists, homepage and News.
 
-Run after maintain_public_site.py. Publications retain descending category
-numbers. Preprints and working papers are numbered within each topic by
+Run after maintain_public_site.py. The canonical year/type bibliography and its
+derived topics view share stable publication numbers. Preprints and working papers are numbered within each topic by
 first submission and first upload, respectively, except for the curated lists in
 Shannon Theory and Statistical Inference. Only News and arXiv
 preprints use the rolling two-year display window.
@@ -19,8 +19,10 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
+from maintain_public_site import normalize_navigation
+
 ROOT = Path(__file__).resolve().parent
-VERSION = 'topics-20261228-1'
+VERSION = 'publication-views-20261229-1'
 GROUP_BEGIN = '<!-- PUBLICATION-GROUPS:START -->'
 GROUP_END = '<!-- PUBLICATION-GROUPS:END -->'
 CATEGORIES = (
@@ -40,6 +42,9 @@ NUMBER_STYLE = '''  <style id="paper-list-presentation">
     .paper-number {position:absolute;left:0;top:0;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;}
     .publication-group > h2 {margin-top:25px;}
     .publication-group[hidden], li.publication[hidden] {display:none!important;}
+    .publication-views {display:flex;gap:8px;flex-wrap:wrap;margin:0 0 15px;}
+    .publication-views a {padding:5px 12px;border:1px solid #c9cdd2;border-radius:3px;font-size:.94rem;}
+    .publication-views a[aria-current="page"] {font-weight:700;background:#f1f5fc;border-color:#416caa;}
     @media(max-width:430px) {li.publication, li.arxiv-paper {padding-left:3.5em;}}
     @media print {.publication-group[hidden] {display:block!important;} li.publication[hidden] {display:list-item!important;}}
   </style>
@@ -146,7 +151,10 @@ def unlinked_publication_title(body: str) -> str:
     return body[:title.start(1)] + content + body[title.end(1):]
 
 
-def publications(source: str) -> str:
+def publications(source: str, *, view: str = 'year') -> str:
+    """Render the same canonical citations by publication type or by topic."""
+    if view not in ('year', 'topics'):
+        raise ValueError('Unknown publications view: ' + view)
     original_papers = items(source, 'publication')
     if not original_papers:
         raise ValueError('Publication list is missing; refusing to remove it')
@@ -163,8 +171,10 @@ def publications(source: str) -> str:
     counts = {category: sum(v.get('data-type') == category for _, _, v in papers) for category in known}
     # Keep the bibliography identifiers independent of topic and list position.
     details = {p['id']: p for p in publication_details(source)}
-    buckets = {key: [] for key, _ in PAPER_TOPICS}
-    for category, prefix, label in CATEGORIES:
+    group_labels = ([(key, name) for key, _, name in CATEGORIES] if view == 'year'
+                    else list(PAPER_TOPICS))
+    buckets = {key: [] for key, _ in group_labels}
+    for type_order, (category, prefix, label) in enumerate(CATEGORIES):
         subset = [(a,b,v) for a,b,v in papers if v['data-type'] == category]
         used = set()
         pending = []
@@ -182,24 +192,31 @@ def publications(source: str) -> str:
                 number = next_number
                 next_number -= 1
             paper = details[v['id']]
-            key = PAPER_TOPICS[paper['theme']][0]
+            topic_key, topic_name = PAPER_TOPICS[paper['theme']]
+            key = category if view == 'year' else topic_key
+            a = remove_attrs(a, 'data-topic') + f' data-topic="{escape(topic_name, quote=True)}"'
             entry = labelled_item(a, body, number, prefix, label)
-            buckets[key].append((-paper['year'], entry))
+            buckets[key].append(((-paper['year'], type_order, -number), entry))
     groups = []
-    for key, name in PAPER_TOPICS:
+    for key, name in group_labels:
         if not buckets[key]:
             continue
         entries = [row[1] for row in sorted(buckets[key], key=lambda row: row[0])]
+        heading_id = key + '-publications-title' if view == 'year' else key
+        ordering = f' reversed start="{len(entries)}"' if view == 'year' else ''
         groups.append(
-            f'<div class="publication-group" data-category="{key}" aria-labelledby="{key}">\n'
-            f'<h2 id="{key}">{name}</h2>\n'
-            f'<ol class="publication-list" role="list" aria-label="{name}">\n'
+            f'<div class="publication-group" data-category="{key}" aria-labelledby="{heading_id}">\n'
+            f'<h2 id="{heading_id}">{name}</h2>\n'
+            f'<ol class="publication-list"{ordering} role="list" aria-label="{name}">\n'
             + '\n'.join(entries) + '\n</ol>\n</div>')
     source = re.sub(r'(<p class="results-count"[^>]*>).*?</p>',
                     lambda m: m[1] + str(len(papers)) + ' publications</p>', source)
-    links = ' · '.join(f'<a href="#{key}">{name} ({len(buckets[key])})</a>'
-                       for key, name in PAPER_TOPICS if buckets[key])
-    replacement = GROUP_BEGIN + f'\n<nav id="publication-topics" aria-label="Jump to topic">{links}</nav>' + '\n<div id="publication-list">\n' + '\n'.join(groups) + '\n</div>\n' + GROUP_END
+    links = ' · '.join(
+        f'<a href="#{key + "-publications-title" if view == "year" else key}">{name} ({len(buckets[key])})</a>'
+        for key, name in group_labels if buckets[key])
+    jump_id = 'publication-types' if view == 'year' else 'publication-topics'
+    jump_label = 'Jump to publication type' if view == 'year' else 'Jump to topic'
+    replacement = GROUP_BEGIN + f'\n<nav id="{jump_id}" aria-label="{jump_label}">{links}</nav>' + '\n<div id="publication-list">\n' + '\n'.join(groups) + '\n</div>\n' + GROUP_END
     if GROUP_BEGIN in source or GROUP_END in source:
         if source.count(GROUP_BEGIN) != 1 or source.count(GROUP_END) != 1:
             raise ValueError('Incomplete publication group markers')
@@ -246,7 +263,25 @@ def publications(source: str) -> str:
     source, group_count = filter_group.subn(order_filter_buttons, source, count=1)
     if group_count != 1:
         raise ValueError('Expected exactly one publication filter group')
-    return presentation(remove_total_summary(source, 'publications'), publication=True)
+    source = re.sub(r'\s*<script id="publication-topic-links">.*?</script>', '', source, flags=re.S)
+    if view == 'year':
+        topics = json.dumps([key for key, _ in PAPER_TOPICS])
+        legacy = ('  <script id="publication-topic-links">\n'
+                  '    (() => {\n'
+                  f'      const topics = new Set({topics});\n'
+                  '      const redirect = () => {\n'
+                  '        if (topics.has(window.location.hash.slice(1))) {\n'
+                  "          window.location.replace('publications-by-topics.html' + window.location.hash);\n"
+                  '        }\n'
+                  '      };\n'
+                  '      redirect();\n'
+                  "      window.addEventListener('hashchange', redirect);\n"
+                  '    })();\n'
+                  '  </script>\n')
+        source = source.replace('</head>', legacy + '</head>', 1)
+    filename = 'publications.html' if view == 'year' else 'publications-by-topics.html'
+    return normalize_navigation(
+        presentation(remove_total_summary(source, 'publications'), publication=True), filename)
 
 
 def publication_today() -> date:
@@ -1055,7 +1090,7 @@ def update_research_features(homepage: str, publications_page: str,
         news_markup(publications_page, preprints_page, as_of=as_of),
         insert_before='      </section>\n      <footer>'
     )
-    # Keep homepage quicklinks without modifying the six-page navigation.
+    # Keep homepage quicklinks without modifying the shared page navigation.
     if 'id="home-quicklinks"' not in homepage:
         anchor = '        <div id="about">'
         links = ('        <div id="home-quicklinks" class="home-quicklinks">'
@@ -1108,6 +1143,9 @@ def main(*, as_of: date | None = None) -> None:
     as_of = as_of or publication_today()
     names = ('index.html', 'publications.html', 'preprints.html', 'working-papers.html')
     original = {name: (ROOT / name).read_text(encoding='utf-8') for name in names}
+    topics_name = 'publications-by-topics.html'
+    if (ROOT / topics_name).is_file():
+        original[topics_name] = (ROOT / topics_name).read_text(encoding='utf-8')
     updated = {'index.html': expand_homepage(original['index.html']),
                'publications.html': publications(original['publications.html']),
                'preprints.html': preprints(original['preprints.html'], as_of=as_of),
@@ -1115,6 +1153,8 @@ def main(*, as_of: date | None = None) -> None:
                                                 as_of=as_of)}
     updated['index.html'], updated['publications.html'] = update_research_features(
         updated['index.html'], updated['publications.html'], updated['preprints.html'], as_of=as_of)
+    # The topics page always derives from the canonical citations and fresh map.
+    updated[topics_name] = publications(updated['publications.html'], view='topics')
     for filename in ('preprints.html', 'working-papers.html'):
         updated['index.html'] = version_paper_links(updated['index.html'], filename, updated[filename])
     # Permit only removal of title anchor wrappers; preserve all citation text
@@ -1128,8 +1168,14 @@ def main(*, as_of: date | None = None) -> None:
         after = {v['id']: body for _, body, v in items(updated[name], item_class)}
         if before != after:
             raise ValueError(f'{name}: retained citation content or identities changed; refusing to write')
+    canonical = {v['id']: (body, v['data-paper-number'])
+                 for _, body, v in items(updated['publications.html'], 'publication')}
+    by_topics = {v['id']: (body, v['data-paper-number'])
+                 for _, body, v in items(updated[topics_name], 'publication')}
+    if canonical != by_topics:
+        raise ValueError('The two publication views must contain the same citations and numbers')
     for name, content in updated.items():
-        if content != original[name]:
+        if content != original.get(name):
             (ROOT / name).write_text(content, encoding='utf-8')
             print(f'Updated presentation: {name}')
 

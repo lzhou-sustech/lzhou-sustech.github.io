@@ -54,6 +54,9 @@
     .paper-number {position:absolute;left:0;top:0;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;}
     .publication-group > h2 {margin-top:25px;}
     .publication-group[hidden], li.publication[hidden] {display:none!important;}
+    .publication-views {display:flex;gap:8px;flex-wrap:wrap;margin:0 0 15px;}
+    .publication-views a {padding:5px 12px;border:1px solid #c9cdd2;border-radius:3px;font-size:.94rem;}
+    .publication-views a[aria-current="page"] {font-weight:700;background:#f1f5fc;border-color:#416caa;}
     @media(max-width:430px) {li.publication, li.arxiv-paper {padding-left:3.5em;}}
     @media print {.publication-group[hidden] {display:block!important;} li.publication[hidden] {display:list-item!important;}}
     .latest-paper {white-space:nowrap;}
@@ -69,7 +72,8 @@
       <nav aria-label="Main navigation">
         <a href="index.html">Home / About</a>
         <a href="research.html">Research</a>
-        <a href="publications.html">Publications</a>
+        <a href="publications.html">Publications (by year)</a>
+        <a href="publications-by-topics.html">Publications (by topics)</a>
         <a href="preprints.html" aria-current="page">Preprints</a>
         <a href="working-papers.html">Working Papers</a>
         <a href="teaching.html">Teaching &amp; service</a>

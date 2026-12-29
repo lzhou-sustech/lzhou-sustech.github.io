@@ -7,6 +7,7 @@ on:
       - 'index.html'
       - 'research.html'
       - 'publications.html'
+      - 'publications-by-topics.html'
       - 'preprints.html'
       - 'working-papers.html'
       - 'teaching.html'
@@ -67,7 +68,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for page in index.html research.html publications.html preprints.html working-papers.html teaching.html contact.html; do
+          for page in index.html research.html publications.html publications-by-topics.html preprints.html working-papers.html teaching.html contact.html; do
             if [ -f "$page" ]; then
               git add -- "$page"
             fi

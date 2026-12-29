@@ -15,7 +15,8 @@ ROOT = Path(__file__).resolve().parent
 PAGES = (
     ('home', 'index.html', 'Home / About'),
     ('research', 'research.html', 'Research'),
-    ('publications', 'publications.html', 'Publications'),
+    ('publications', 'publications.html', 'Publications (by year)'),
+    ('publications-by-topics', 'publications-by-topics.html', 'Publications (by topics)'),
     ('preprints', 'preprints.html', 'Preprints'),
     ('working-papers', 'working-papers.html', 'Working Papers'),
     ('teaching', 'teaching.html', 'Teaching & service'),
@@ -26,6 +27,7 @@ END = '<!-- PUBLIC-PDFS:END -->'
 LEGACY = '''  <script id="legacy-section-links">
     (() => {
       const pages = {research: 'research.html', publications: 'publications.html',
+        'publications-by-topics': 'publications-by-topics.html',
         preprints: 'preprints.html', 'working-papers': 'working-papers.html',
         'ai-papers': 'working-papers.html',
         teaching: 'teaching.html', contact: 'contact.html'};
@@ -84,8 +86,51 @@ def navigation(filename: str) -> str:
     return '<nav aria-label="Main navigation">\n' + '\n'.join(links) + '\n      </nav>'
 
 
+def publication_view_header(source: str, filename: str) -> str:
+    """Identify the two publication views without changing their citations."""
+    if filename not in ('publications.html', 'publications-by-topics.html'):
+        return source
+    topics = filename == 'publications-by-topics.html'
+    section = 'publications-by-topics' if topics else 'publications'
+    label = 'Publications (by topics)' if topics else 'Publications (by year)'
+    description = ('Publications by Lin Zhou, grouped by research topic.' if topics else
+                   'Publications by Lin Zhou, newest first within books, magazines, journal articles, and conference papers.')
+    source = re.sub(r'<title>.*?</title>', f'<title>{label} — Lin Zhou</title>',
+                    source, count=1, flags=re.S)
+    source = re.sub(r'<meta name="description" content="[^"]*">',
+                    '<meta name="description" content="' + description + '">', source, count=1)
+    source, count = re.subn(
+        r'<section\b[^>]*\bid="publications(?:-by-topics)?"[^>]*>',
+        f'<section id="{section}" aria-labelledby="{section}-title">', source, count=1)
+    if count != 1:
+        raise ValueError(f'{filename}: expected one publication section')
+    source, count = re.subn(
+        r'<h1\b[^>]*\bid="publications(?:-by-topics)?-title"[^>]*>.*?</h1>',
+        f'<h1 id="{section}-title">{label}</h1>', source, count=1, flags=re.S)
+    if count != 1:
+        raise ValueError(f'{filename}: expected one publication heading')
+    intro = ('Papers are grouped by topic, newest first.' if topics else
+             'Papers are listed newest first within each publication type, across all topics.')
+    intro += ' The letters B, M, J and C identify books, magazines, journal articles and conference papers.'
+    def update_intro(match: re.Match[str]) -> str:
+        references = re.search(r' See also .*', match[1], re.S)
+        return '<p class="publication-intro">' + intro + (references[0] if references else '') + '</p>'
+    source = re.sub(r'<p class="publication-intro">(.*?)</p>', update_intro,
+                    source, count=1, flags=re.S)
+    source = re.sub(r'\s*<nav class="publication-views"[^>]*>.*?</nav>', '', source, flags=re.S)
+    links = []
+    for target, text in (('publications.html', 'By year'),
+                         ('publications-by-topics.html', 'By topics')):
+        active = ' aria-current="page"' if target == filename else ''
+        links.append(f'<a href="{target}"{active}>{text}</a>')
+    switcher = '<nav class="publication-views" aria-label="Publication views">' + ''.join(links) + '</nav>'
+    heading = f'<h1 id="{section}-title">{label}</h1>'
+    return source.replace(heading, heading + '\n        ' + switcher, 1)
+
+
 def normalize_navigation(source: str, filename: str) -> str:
     source = strip_controls(source)
+    source = publication_view_header(source, filename)
     source, count = re.subn(r'<nav aria-label="Main navigation">.*?</nav>',
                             lambda _: navigation(filename), source, flags=re.S)
     if count != 1:
@@ -93,6 +138,9 @@ def normalize_navigation(source: str, filename: str) -> str:
     for section, target, _ in PAGES:
         for old in (f'#{section}', f'index.html#{section}'):
             source = source.replace(f'href="{old}"', f'href="{target}"')
+    if filename == 'index.html' and 'id="legacy-section-links"' in source:
+        source = re.sub(r'<script id="legacy-section-links">.*?</script>',
+                        lambda _: LEGACY.strip(), source, count=1, flags=re.S)
     return source
 
 
@@ -127,7 +175,8 @@ def render_page(template: str, section: str, filename: str, label: str) -> str:
                     template, count=1, flags=re.S)
     descriptions = {
         'research.html': 'Research interests of Lin Zhou at SUSTech.',
-        'publications.html': 'Publications by Lin Zhou: books, monographs, journal articles, and conference papers.',
+        'publications.html': 'Publications by Lin Zhou, newest first within each publication type.',
+        'publications-by-topics.html': 'Publications by Lin Zhou, grouped by research topic.',
         'preprints.html': 'Recent arXiv preprints by Lin Zhou.',
         'working-papers.html': 'Working papers by Lin Zhou and coauthors, with downloadable manuscripts.',
         'teaching.html': 'Teaching and professional service of Lin Zhou.',
@@ -158,9 +207,12 @@ def validate(pages: dict[str, str]) -> None:
             raise ValueError(f'{filename}: expected one dedicated section and one main heading')
         if len(audit.ids) != len(set(audit.ids)):
             raise ValueError(f'{filename}: duplicate element IDs')
-        if [href for href, _ in audit.nav] != expected_nav:
+        # Homepage paper links may carry the generated content-version query.
+        nav = [(re.sub(r'\?v=[0-9a-f]+$', '', href), current)
+               for href, current in audit.nav]
+        if [href for href, _ in nav] != expected_nav:
             raise ValueError(f'{filename}: incorrect page navigation')
-        if [href for href, current in audit.nav if current == 'page'] != [filename]:
+        if [href for href, current in nav if current == 'page'] != [filename]:
             raise ValueError(f'{filename}: incorrect active navigation item')
         if any(c in audit.classes for c in ('preprint-upload', 'paper-manager', 'remove-paper')):
             raise ValueError(f'{filename}: public editing controls remain')
@@ -180,7 +232,9 @@ def main() -> None:
         for section, filename, label in PAGES:
             if filename != 'index.html' and filename in originals:
                 raise ValueError(f'Refusing to overwrite existing page during migration: {filename}')
-            if section == 'working-papers':
+            if section == 'publications-by-topics':
+                content = extract_section(originals['index.html'], 'publications')
+            elif section == 'working-papers':
                 content = ('<section id="working-papers" aria-labelledby="working-papers-title">'
                            '<h1 id="working-papers-title">Working Papers</h1>'
                            '<p class="publication-intro">Working papers by Lin Zhou.</p>'
@@ -190,6 +244,10 @@ def main() -> None:
             if section == 'preprints':
                 content = arxiv_only(content)
             pages[filename] = render_page(originals['index.html'], content, filename, label)
+    # Bootstrap the derived view before validating the complete navigation.
+    if 'publications-by-topics.html' not in pages and 'publications.html' in pages:
+        pages['publications-by-topics.html'] = publication_view_header(
+            pages['publications.html'], 'publications-by-topics.html')
     missing = [filename for _, filename, _ in PAGES if filename not in pages]
     if missing:
         raise ValueError('Missing dedicated pages: ' + ', '.join(missing))
@@ -197,14 +255,14 @@ def main() -> None:
         pages[filename] = normalize_navigation(pages[filename], filename)
     pages['preprints.html'] = arxiv_only(pages['preprints.html'])
     validate(pages)
-    # Validate all seven outputs before changing any file. Never delete assets.
+    # Validate all eight outputs before changing any file. Never delete assets.
     pending = [(filename, source) for filename, source in pages.items()
                if source != originals.get(filename)]
     for filename, source in pending:
         (ROOT / filename).write_text(source, encoding='utf-8')
         print(f'Updated {filename}')
     if not pending:
-        print('All seven public pages are already current')
+        print('All eight public pages are already current')
 
 
 if __name__ == '__main__':

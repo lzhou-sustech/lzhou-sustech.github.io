@@ -14,7 +14,7 @@ Use Lin Zhou's ORCID `0000-0002-5173-320X`, SUSTech affiliation, title, coauthor
 
 ## Update records and News
 
-Keep the seven-page navigation. List arXiv manuscripts on Preprints and the other public manuscripts on Working Papers. Number each list separately from 1, oldest first, by the first submission or first upload date. A revision keeps its original place. The former AI-Aided Papers page remains retired. Only the owner's verified work belongs in the website; related-literature alerts do not authorize publishing other researchers' papers or private research details.
+Keep the eight-page navigation, including Publications (by year) and Publications (by topics). List arXiv manuscripts on Preprints and the other public manuscripts on Working Papers. Number each list separately from 1, oldest first, by the first submission or first upload date. A revision keeps its original place. The former AI-Aided Papers page remains retired. Only the owner's verified work belongs in the website; related-literature alerts do not authorize publishing other researchers' papers or private research details.
 
 ### Rolling two-year window
 
@@ -27,6 +27,8 @@ News and Preprints show only updates from the preceding two calendar years, usin
 - Apply the cutoff even when no new publications are found. A retention-only rebuild must not advance `lastChecked`, which records an actual source check.
 
 Update the canonical citation in `publications.html`, `preprints.html` or `working-papers.html` and any associated JSON metadata. Preserve stable publication IDs and historical submission/upload dates. Keep a published paper's arXiv link where a counterpart is verified. Add magazine articles with `data-type="magazine"`; do not add them to the journal count.
+
+`publications.html` is Publications (by year): separate books, magazines, journal articles and conference papers, newest first within each type, across all topics. `publications-by-topics.html` is Publications (by topics), generated from the same canonical citations. Edit publication records in `publications.html` and regenerate both views; do not maintain independent citation copies. Both views retain identical stable IDs, B/M/J/C numbers, statuses and links. Point Research topic links to the topics page. Include both pages when committing regenerated HTML.
 
 Display publication titles as plain text in the bibliography, homepage selected citations, and publication-map details. Place IEEE/publisher, DOI, arXiv, and PDF links after the citation; retain the existing link targets. Publisher links use `class="publication-publisher"` so the maps and News validation can read them without relying on linked titles. Keep the linked publication-number navigation and interactive map controls. Keep linked titles in News, Preprints and Working Papers.
 

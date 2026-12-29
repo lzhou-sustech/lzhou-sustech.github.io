@@ -13,7 +13,7 @@
   const publications = Array.from(list.querySelectorAll('li.publication'));
   const groups = Array.from(list.querySelectorAll('.publication-group'));
   const normalize = value => value.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  const searchable = publications.map(item => normalize([item.dataset.search, item.textContent, item.closest('.publication-group').querySelector('h2').textContent].join(' ')));
+  const searchable = publications.map(item => normalize([item.dataset.search, item.dataset.topic, item.textContent, item.closest('.publication-group').querySelector('h2').textContent].join(' ')));
   const labels = {all: 'publications', selected: 'selected publications', journal: 'journal articles', magazine: 'magazines, surveys and reviews', conference: 'conference papers', book: 'books and monographs'};
   let currentFilter = 'all';
   function update() {
@@ -39,7 +39,7 @@
   search.addEventListener('input', update);
   clear.addEventListener('click', () => { search.value = ''; update(); search.focus(); });
   reset.addEventListener('click', () => { search.value = ''; currentFilter = 'all'; update(); search.focus(); });
-  document.querySelectorAll('#publication-topics a').forEach(link => {
+  document.querySelectorAll('#publication-topics a, #publication-types a').forEach(link => {
     link.addEventListener('click', () => {
       const section = document.getElementById(link.hash.slice(1));
       if (section && section.closest('.publication-group').hidden) {
