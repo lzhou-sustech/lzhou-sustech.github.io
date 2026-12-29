@@ -4,7 +4,7 @@
 Run after maintain_public_site.py. The canonical year/type bibliography and its
 derived topics view share stable publication numbers. Preprints and working papers are numbered within each topic by
 first submission and first upload, respectively, except for the curated lists in
-Shannon Theory and Statistical Inference. Only News and arXiv
+Shannon Theory, Statistical Inference and Covert Communication. Only News and arXiv
 preprints use the rolling two-year display window.
 """
 from __future__ import annotations
@@ -476,6 +476,8 @@ def preprints(source: str, *, as_of: date | None = None, working: bool = False) 
             'working-continuous-outlier-hypothesis-testing-exact-ld-2026',
             'working-discrete-sequence-matching-memory-2026',
             'working-continuous-sequence-matching-exact-ld-2026',
+            # Covert Communication
+            'working-covert-mimo-gaussian-mac-second-order-2026',
         )
         ranks = {key: i for i, key in enumerate(ranked)}
         # Stable sorting leaves other topics chronological. New inference
