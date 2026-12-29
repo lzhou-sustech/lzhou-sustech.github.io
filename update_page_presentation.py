@@ -512,8 +512,8 @@ HOME_FULL_MAP_START = '<!-- HOMEPAGE-PUBLICATIONS-MAP:START -->'
 HOME_FULL_MAP_END = '<!-- HOMEPAGE-PUBLICATIONS-MAP:END -->'
 PAGE_FULL_MAP_START = '<!-- PAGE-PUBLICATIONS-MAP:START -->'
 PAGE_FULL_MAP_END = '<!-- PAGE-PUBLICATIONS-MAP:END -->'
-FULL_MAP_SCRIPT = 'publications-map.js?v=topics-20261229-2'
-FULL_MAP_CSS = 'publications-map.css?v=all-papers-map-20261013-1'
+FULL_MAP_SCRIPT = 'publications-map.js?v=mobile-20261229-1'
+FULL_MAP_CSS = 'publications-map.css?v=mobile-20261229-1'
 
 def plain_text(fragment: str) -> str:
     """Extract the visible citation text without introducing new metadata."""
