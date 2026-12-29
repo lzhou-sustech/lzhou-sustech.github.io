@@ -428,7 +428,6 @@ def preprints(source: str, *, as_of: date | None = None, working: bool = False) 
             'working-gaussian-memory-successive-refinement-second-order-2026',
             'working-discrete-causal-successive-refinement-third-order-2026',
             'working-gaussian-heegard-berger-2026',
-            'working-sr-third-order-refined-md-2026',
             # Statistical Inference and Learning
             'working-sequence-matching-temporal-within-database-dependence-2026',
             'working-sequential-outlier-testing-bandit-feedback-2026',
