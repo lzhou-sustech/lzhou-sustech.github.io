@@ -14,7 +14,8 @@
   ];
   const themes = [
     {name:'Shannon Theory',short:['Shannon Theory'],color:'#316aab'},
-    {name:'Statistical Inference and Learning',short:['Statistical Inference','and Learning'],color:'#258579'},
+    {name:'Statistical Inference',short:['Statistical Inference'],color:'#258579'},
+    {name:'Statistical Learning',short:['Statistical Learning'],color:'#bd4963'},
     {name:'Rate–Distortion–Perception Theory',short:['Rate–Distortion–','Perception Theory'],color:'#ad6c24'},
     {name:'Covert Communication',short:['Covert Communication'],color:'#8363a7'},
     {name:'Wireless Communications',short:['Wireless','Communications'],color:'#487c9b'}
@@ -64,7 +65,6 @@
     const yearMax=Math.max(...papers.map(p=>p.year));
     const years=Array.from({length:yearMax-yearMin+1},(_,i)=>yearMin+i);
     const xYear=y=>230+(y-yearMin)*725/Math.max(1,yearMax-yearMin);
-    const yTheme=i=>79+i*92;
     const grouped=rows=>{
       const m=new Map();
       rows.forEach(p=>{
@@ -140,16 +140,21 @@
     const renderMap=()=>{
       chart.replaceChildren();
       const rows=visiblePapers(),bins=grouped(rows);
+      const present=new Set(rows.map(p=>p.mapTheme));
+      const active=themes.map((_,i)=>i).filter(i=>present.has(i));
+      const yTheme=i=>79+active.indexOf(i)*92;
+      const height=95+active.length*92;
       const viewport=el('div','full-map-viewport');
       const picture=svg('svg',{
-        viewBox:'0 0 1000 555',width:1000,height:555,
+        viewBox:'0 0 1000 '+height,width:1000,height,
         class:'full-map-svg',role:'group',
         'aria-label':'Publications by year and topic; each numbered circle shows the number of papers.'
       });
-      themes.forEach((t,i)=>{
+      active.forEach((i,row)=>{
+        const t=themes[i];
         const cy=yTheme(i);
         picture.append(svg('rect',{x:1,y:cy-38,width:998,height:77,rx:10,
-                                 class:i%2?'full-map-band full-map-band-alt':'full-map-band'}));
+                                 class:row%2?'full-map-band full-map-band-alt':'full-map-band'}));
         picture.append(svg('rect',{x:11,y:cy-18,width:5,height:38,rx:3,fill:t.color}));
         t.short.forEach((line,j)=>picture.append(svg('text',{x:29,y:cy+5+(j-(t.short.length-1)/2)*18,
                            class:'full-map-theme-label'},line)));
@@ -157,11 +162,11 @@
       });
       years.forEach(y=>{
         const x=xYear(y);
-        picture.append(svg('line',{x1:x,y1:38,x2:x,y2:483,class:'full-map-year-line'}));
-        picture.append(svg('text',{x,y:521,'text-anchor':'middle',
+        picture.append(svg('line',{x1:x,y1:38,x2:x,y2:height-72,class:'full-map-year-line'}));
+        picture.append(svg('text',{x,y:height-34,'text-anchor':'middle',
                                   class:'full-map-year-label'},String(y)));
       });
-      picture.append(svg('text',{x:600,y:548,'text-anchor':'middle',
+      picture.append(svg('text',{x:600,y:height-7,'text-anchor':'middle',
                                  class:'full-map-axis-caption'},'Year'));
       const ordered=[...bins.entries()].sort((a,b)=>a[0].localeCompare(b[0]));
       ordered.forEach(([key,items])=>{
