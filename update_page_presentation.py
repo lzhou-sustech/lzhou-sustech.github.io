@@ -3,9 +3,9 @@
 
 Run after maintain_public_site.py. Publications retain descending category
 numbers. Preprints and working papers are numbered within each topic by
-first submission and first upload, respectively, except for the curated
-Statistical Inference and Learning working papers. Only News
-and arXiv preprints use the rolling two-year display window.
+first submission and first upload, respectively, except for the curated lists in
+Shannon Theory and Statistical Inference and Learning. Only News and arXiv
+preprints use the rolling two-year display window.
 """
 from __future__ import annotations
 
@@ -418,6 +418,18 @@ def preprints(source: str, *, as_of: date | None = None, working: bool = False) 
     display = list(enumerate(dated, start=1))
     if working:
         ranked = (
+            # Shannon Theory
+            'working-gaussian-wyner-ziv-2026',
+            'working-gaussian-md-third-order-2026',
+            'working-gaussian-gray-wyner-third-order-2026',
+            'working-discrete-causal-successive-refinement-second-order-2026',
+            'working-gaussian-wyner-ziv-third-order-2026',
+            'working-discrete-heegard-berger-2026',
+            'working-gaussian-memory-successive-refinement-second-order-2026',
+            'working-discrete-causal-successive-refinement-third-order-2026',
+            'working-gaussian-heegard-berger-2026',
+            'working-sr-third-order-refined-md-2026',
+            # Statistical Inference and Learning
             'working-sequence-matching-temporal-within-database-dependence-2026',
             'working-sequential-outlier-testing-bandit-feedback-2026',
             'working-sequence-matching-exponential-family-2026',
