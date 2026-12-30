@@ -1,0 +1,23 @@
+{
+  "id": "arxiv-2612-42492",
+  "arxivId": "2612.42492",
+  "title": "Second-Order Asymptotics for Gaussian Multiple Descriptions",
+  "authors": "Lin Zhou",
+  "year": 2026,
+  "url": "https://arxiv.org/abs/2612.42492",
+  "pdfUrl": "https://arxiv.org/pdf/2612.42492",
+  "submitted": "2026-12-26",
+  "submittedTimestamp": "2026-12-26T02:59:02Z",
+  "updated": "2026-12-26",
+  "updatedTimestamp": "2026-12-26T02:59:02Z",
+  "firstUploaded": "2026-12-26",
+  "siteRecordId": "preprint-gaussian-md-second-order-2026",
+  "websitePdfUrl": "https://lzhou-sustech.github.io/preprint-pdfs/Gaussian_MD_Second_Order.pdf",
+  "sources": [
+    "https://arxiv.org/abs/2612.42492"
+  ],
+  "identityEvidence": "The user requested updating this sole-author paper. The canonical arXiv title and author match the existing Gaussian MD second-order website entry submitted and first uploaded on 2026-12-26.",
+  "checkedDate": "2026-12-30",
+  "publicationStatus": "preprint",
+  "publishedPublicationIds": []
+}

@@ -79,3 +79,14 @@ The 12 records retained in Preprints have no confirmed full published counterpar
 ## Editing and removal
 
 Each arXiv record remains canonical in `arxiv/<id>.json`. Its `publicationStatus` and `publishedPublicationIds` determine placement. The homepage manager can remove the arXiv link independently of the publication citation. Deleting a publication does not relabel its published arXiv counterpart as an unpublished manuscript. Neither action changes the paper on arXiv. See README.md for upload folders and the separate AI-Aided Papers page.
+
+## Targeted update: 30 December 2026
+
+Verified the canonical arXiv abstract records and complete current version histories for the two new preprints requested by the author. Both records currently contain v1 only.
+
+- **2612.42492** — Lin Zhou, “Second-Order Asymptotics for Gaussian Multiple Descriptions”; v1 submitted 26 December 2026 at 02:59:02 UTC. Replaced the pending-arXiv status on Preprints with the verified arXiv link, retained the stable website record ID and original 26 December 2026 first-upload date and local PDF, and added one source-backed News submission event dated 26 December 2026.
+- **2612.43298** — Changhong Liu, Jingjing Wang, and Lin Zhou, “Second-Order Asymptotics for Covert Communication over MIMO AWGN Channels”; v1 submitted 27 December 2026 at 06:57:23 UTC. Added the arXiv manuscript to the Covert Communication category of Preprints and one source-backed News submission event dated 27 December 2026. Retained the existing ISIT 2026 conference citation C42 separately. The MIMO Gaussian MAC and AWGN broadcast working papers are distinct papers and remain unchanged.
+
+Primary sources: https://arxiv.org/abs/2612.42492 and https://arxiv.org/abs/2612.43298. This was a targeted verification of these two records, not a comprehensive author/publication search. The News events use individual check dates of 30 December; the ledger's last completed comprehensive-check date was preserved. The existing Zhang–Yeung preprint and announcement were not changed or duplicated.
+
+The third-order Gaussian MD working-paper PDF was refreshed from the verified Overleaf compilation after its reference [4] was updated to arXiv:2612.42492. The 33-page PDF has SHA-256 65c34db0d0edefeb26350997bcf8dac07c10a3c16ad816ad0d0e3316ab0a5eb7. Its stable working-paper ID, list position and 26 December first-upload date were preserved; the displayed revision date is 30 December 2026 and both PDF links use cache value `65c34db0d0ed`.

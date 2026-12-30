@@ -1,0 +1,23 @@
+{
+  "id": "arxiv-2612-43298",
+  "arxivId": "2612.43298",
+  "title": "Second-Order Asymptotics for Covert Communication over MIMO AWGN Channels",
+  "authors": "Changhong Liu, Jingjing Wang, and Lin Zhou",
+  "year": 2026,
+  "url": "https://arxiv.org/abs/2612.43298",
+  "pdfUrl": "https://arxiv.org/pdf/2612.43298",
+  "submitted": "2026-12-27",
+  "submittedTimestamp": "2026-12-27T06:57:23Z",
+  "updated": "2026-12-27",
+  "updatedTimestamp": "2026-12-27T06:57:23Z",
+  "sources": [
+    "https://arxiv.org/abs/2612.43298"
+  ],
+  "identityEvidence": "The user identified this as their covert AWGN paper with Changhong. The exact title and ordered authors on arXiv match the existing ISIT 2026 conference citation; the conference entry is retained separately.",
+  "checkedDate": "2026-12-30",
+  "publicationStatus": "preprint",
+  "publishedPublicationIds": [],
+  "relatedPublicationIds": [
+    "conf-ieee-11653958"
+  ]
+}

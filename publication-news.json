@@ -3,6 +3,30 @@
   "lastChecked": "2026-11-21",
   "events": [
     {
+      "id": "arxiv-submission-2612.43298",
+      "recordId": "arxiv-2612-43298",
+      "kind": "arxiv-submission",
+      "date": "2026-12-27",
+      "title": "Second-Order Asymptotics for Covert Communication over MIMO AWGN Channels",
+      "url": "https://arxiv.org/abs/2612.43298",
+      "sources": [
+        "https://arxiv.org/abs/2612.43298"
+      ],
+      "checkedDate": "2026-12-30"
+    },
+    {
+      "id": "arxiv-submission-2612.42492",
+      "recordId": "preprint-gaussian-md-second-order-2026",
+      "kind": "arxiv-submission",
+      "date": "2026-12-26",
+      "title": "Second-Order Asymptotics for Gaussian Multiple Descriptions",
+      "url": "https://arxiv.org/abs/2612.42492",
+      "sources": [
+        "https://arxiv.org/abs/2612.42492"
+      ],
+      "checkedDate": "2026-12-30"
+    },
+    {
       "id": "arxiv-submission-2612.41194",
       "recordId": "arxiv-2612-41194",
       "kind": "arxiv-submission",
