@@ -471,6 +471,7 @@ def preprints(source: str, *, as_of: date | None = None, working: bool = False) 
             'working-gaussian-gray-wyner-third-order-2026',
             'working-gaussian-md-third-order-2026',
             'working-gaussian-wyner-ziv-third-order-2026',
+            'working-discrete-causal-wyner-ziv-third-order-2026',
             'working-discrete-heegard-berger-2026',
             'working-gaussian-heegard-berger-2026',
             # Statistical Inference
