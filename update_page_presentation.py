@@ -467,6 +467,7 @@ def preprints(source: str, *, as_of: date | None = None, working: bool = False) 
         ranked = (
             # Shannon Theory
             'working-gaussian-wyner-ziv-2026',
+            'working-discrete-causal-wyner-ziv-second-order-2026',
             'working-gaussian-gray-wyner-third-order-2026',
             'working-gaussian-md-third-order-2026',
             'working-gaussian-wyner-ziv-third-order-2026',
