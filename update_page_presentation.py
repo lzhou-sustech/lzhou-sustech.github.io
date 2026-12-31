@@ -645,7 +645,7 @@ def publication_details(source: str) -> list[dict]:
 
 
 def selected_tit_papers(publication_source: str, *, as_of: date | None = None):
-    """Select up to ten eligible TIT papers from five publication years.
+    """Select up to ten recent eligible TIT papers with balanced topic coverage.
 
     Use the current year and four preceding years. Accepted papers retain
     their explicit status and recorded acceptance-announcement year.
@@ -681,9 +681,23 @@ def selected_tit_papers(publication_source: str, *, as_of: date | None = None):
             raise ValueError('Duplicate selected paper: ' + paper_id)
         identifiers.add(paper_id)
         candidates.append((year, int(number[1:]), paper_id, number, body))
-    candidates.sort(key=lambda paper: (paper[0], paper[1]), reverse=True)
+    # Use exactly the same topic assignments as the complete publication map.
+    topic_by_id = {paper['id']: paper['theme']
+                   for paper in publication_details(publication_source)}
+    topic_counts = dict.fromkeys(range(len(PAPER_TOPICS)), 0)
+    chosen = []
+    while candidates and len(chosen) < 10:
+        # Cover every available topic before selecting a second paper from one.
+        # Then favor the least represented topic, using recency to break ties.
+        paper = min(candidates, key=lambda row: (
+            topic_counts[topic_by_id[row[2]]], -row[0], -row[1]))
+        chosen.append(paper)
+        topic_counts[topic_by_id[paper[2]]] += 1
+        candidates.remove(paper)
+    # Keep the displayed bibliography newest first after choosing the set.
+    chosen.sort(key=lambda paper: (paper[0], paper[1]), reverse=True)
     return [(paper_id, number, body)
-            for _, _, paper_id, number, body in candidates[:10]]
+            for _, _, paper_id, number, body in chosen]
 
 
 def refresh_selected_tit(publication_source: str, *, as_of: date | None = None) -> str:
@@ -709,8 +723,19 @@ def refresh_selected_tit(publication_source: str, *, as_of: date | None = None) 
 def selected_tit_markup(publication_source: str, *, as_of: date | None = None) -> str:
     """Reuse eligible citation HTML and stable journal identifiers."""
     as_of = as_of or publication_today()
+    selected = selected_tit_papers(publication_source, as_of=as_of)
+    topic_by_id = {paper['id']: paper['theme']
+                   for paper in publication_details(publication_source)}
+    counts = dict.fromkeys(range(len(PAPER_TOPICS)), 0)
+    for paper_id, _, _ in selected:
+        counts[topic_by_id[paper_id]] += 1
+    topic_links = ' · '.join(
+        f'<a href="publications-by-topics.html#{key}">{name} ({counts[index]})</a>'
+        for index, (key, name) in enumerate(PAPER_TOPICS) if counts[index])
+    coverage = (f'<p class="home-feature-intro selected-topic-coverage">'
+                f'Topics represented: {topic_links}.</p>' if topic_links else '')
     entries = []
-    for paper_id, number, body in selected_tit_papers(publication_source, as_of=as_of):
+    for paper_id, number, body in selected:
 
         body = unlinked_publication_title(body)
         href = 'publications.html#' + escape(paper_id, quote=True)
@@ -729,7 +754,7 @@ def selected_tit_markup(publication_source: str, *, as_of: date | None = None) -
         'Information Theory</em> from the past five publication years '
         f'({as_of.year - 4}–{as_of.year}), for which I am first author or corresponding '
         'author. An asterisk marks corresponding authorship.</p>'
-        '<ol class="selected-tit-list" role="list">'
+        + coverage + '<ol class="selected-tit-list" role="list">'
         + '\n'.join(entries) +
         '</ol></div>'
     )
