@@ -644,16 +644,34 @@ def publication_details(source: str) -> list[dict]:
     return result
 
 
-def selected_tit_markup(publication_source: str) -> str:
-    """Render ten first-author or corresponding-author IEEE TIT citations.
+def selected_tit_papers(publication_source: str, *, as_of: date | None = None):
+    """Select up to ten eligible TIT papers from five publication years.
 
-    Reuse the published citation HTML and its stable journal identifier.
+    Use the current year and four preceding years. Accepted papers retain
+    their explicit status and recorded acceptance-announcement year.
     A missing corresponding-author marker is not assumed to be present.
     """
-    entries = []
+    as_of = as_of or publication_today()
+    candidates = []
     identifiers = set()
     for _, body, values in items(publication_source, 'publication'):
-        if values.get('data-selected') != 'true':
+        if (values.get('data-type') != 'journal' or
+                not re.search(r'<cite>\s*IEEE Transactions on Information Theory\s*</cite>',
+                              body, re.S)):
+            continue
+        year_match = re.search(r'\b(20\d{2})\.', body)
+        if not year_match:
+            raise ValueError('TIT citation needs its recorded year: ' + str(values.get('id')))
+        year = int(year_match[1])
+        if not as_of.year - 4 <= year <= as_of.year:
+            continue
+        author_markup = body.split('<span class="publication-title">', 1)[0]
+        first_author = bool(re.search(
+            r'<p>\s*<strong>Lin Zhou</strong>', author_markup))
+        corresponding = bool(re.search(
+            r'<strong>Lin Zhou</strong>\s*<sup\b[^>]*class="corresponding-marker"',
+            author_markup))
+        if not (first_author or corresponding):
             continue
         paper_id = values.get('id')
         number = values.get('data-paper-number')
@@ -662,18 +680,37 @@ def selected_tit_markup(publication_source: str) -> str:
         if paper_id in identifiers:
             raise ValueError('Duplicate selected paper: ' + paper_id)
         identifiers.add(paper_id)
-        if (values.get('data-type') != 'journal' or
-                not re.search(r'<cite>\s*IEEE Transactions on Information Theory\s*</cite>',
-                              body, re.S)):
-            raise ValueError('Selected paper is not an IEEE TIT article: ' + paper_id)
-        author_markup = body.split('<span class="publication-title">', 1)[0]
-        first_author = bool(re.search(
-            r'<p>\s*<strong>Lin Zhou</strong>', author_markup))
-        corresponding = bool(re.search(
-            r'<strong>Lin Zhou</strong>\s*<sup\b[^>]*class="corresponding-marker"',
-            author_markup))
-        if not (first_author or corresponding):
-            raise ValueError('Selected paper lacks the required author role: ' + paper_id)
+        candidates.append((year, int(number[1:]), paper_id, number, body))
+    candidates.sort(key=lambda paper: (paper[0], paper[1]), reverse=True)
+    return [(paper_id, number, body)
+            for _, _, paper_id, number, body in candidates[:10]]
+
+
+def refresh_selected_tit(publication_source: str, *, as_of: date | None = None) -> str:
+    """Keep both bibliography Selected filters aligned with the homepage."""
+    selected = {paper_id for paper_id, _, _ in
+                selected_tit_papers(publication_source, as_of=as_of)}
+
+    def update(match: re.Match[str]) -> str:
+        values = attrs(match[0])
+        if 'publication' not in (values.get('class') or '').split():
+            return match[0]
+        value = str(values.get('id') in selected).lower()
+        if values.get('data-selected') == value:
+            return match[0]
+        if 'data-selected' in values:
+            return re.sub(r'''\bdata-selected=(?:"[^"]*"|'[^']*')''',
+                          f'data-selected="{value}"', match[0])
+        return '<li' + match['attrs'] + f' data-selected="{value}">'
+
+    return re.sub(r'<li\b(?P<attrs>[^>]*)>', update, publication_source)
+
+
+def selected_tit_markup(publication_source: str, *, as_of: date | None = None) -> str:
+    """Reuse eligible citation HTML and stable journal identifiers."""
+    as_of = as_of or publication_today()
+    entries = []
+    for paper_id, number, body in selected_tit_papers(publication_source, as_of=as_of):
 
         body = unlinked_publication_title(body)
         href = 'publications.html#' + escape(paper_id, quote=True)
@@ -682,18 +719,15 @@ def selected_tit_markup(publication_source: str) -> str:
             f'<a class="selected-tit-number" href="{href}">[{escape(number)}]</a>'
             f'<div class="selected-tit-citation">{body}</div></li>'
         )
-    entries.sort(key=lambda html: -int(re.search(r'\[J(\d+)\]', html)[1]))
-    if len(entries) != 10:
-        raise ValueError(
-            f'Expected 10 eligible selected IEEE TIT articles, got {len(entries)}')
     return (
         '<div id="selected-publications" class="home-feature selected-tit-section" '
         'aria-labelledby="selected-publications-title">'
         '<div class="home-feature-heading"><h2 id="selected-publications-title">'
         'Selected Publications</h2><a class="home-feature-link" '
         'href="publications.html">All publications →</a></div>'
-        '<p class="home-feature-intro">Ten papers in <em>IEEE Transactions on '
-        'Information Theory</em> for which I am first author or corresponding '
+        '<p class="home-feature-intro">Selected papers in <em>IEEE Transactions on '
+        'Information Theory</em> from the past five publication years '
+        f'({as_of.year - 4}–{as_of.year}), for which I am first author or corresponding '
         'author. An asterisk marks corresponding authorship.</p>'
         '<ol class="selected-tit-list" role="list">'
         + '\n'.join(entries) +
@@ -1112,7 +1146,7 @@ def update_research_features(homepage: str, publications_page: str,
                              preprints_page: str, *, as_of: date | None = None) -> tuple[str, str]:
     homepage = marked_area(
         homepage, HOME_ATLAS_START, HOME_ATLAS_END,
-        selected_tit_markup(publications_page),
+        selected_tit_markup(publications_page, as_of=as_of),
         insert_before='      </section>\n      <footer>'
     )
     homepage = marked_area(
@@ -1130,7 +1164,7 @@ def update_research_features(homepage: str, publications_page: str,
             raise ValueError('Cannot locate homepage About section')
         homepage = homepage.replace(anchor, links + anchor, 1)
     # Retire the second, redundant Selected Publications visualization.
-    # The Publications page keeps the full map and Selected (10) filter.
+    # The Publications page keeps the full map and matching Selected filter.
     if ATLAS_START in publications_page or ATLAS_END in publications_page:
         if (publications_page.count(ATLAS_START) != 1 or
                 publications_page.count(ATLAS_END) != 1):
@@ -1177,7 +1211,8 @@ def main(*, as_of: date | None = None) -> None:
     if (ROOT / topics_name).is_file():
         original[topics_name] = (ROOT / topics_name).read_text(encoding='utf-8')
     updated = {'index.html': expand_homepage(original['index.html']),
-               'publications.html': publications(original['publications.html']),
+               'publications.html': publications(refresh_selected_tit(
+                   original['publications.html'], as_of=as_of)),
                'preprints.html': preprints(original['preprints.html'], as_of=as_of),
                'working-papers.html': preprints(original['working-papers.html'], working=True,
                                                 as_of=as_of)}
