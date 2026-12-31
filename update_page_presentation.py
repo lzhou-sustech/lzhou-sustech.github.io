@@ -484,6 +484,10 @@ def preprints(source: str, *, as_of: date | None = None, working: bool = False) 
             'working-continuous-outlier-hypothesis-testing-exact-ld-2026',
             'working-discrete-sequence-matching-memory-2026',
             'working-continuous-sequence-matching-exact-ld-2026',
+            # Statistical Learning
+            'working-optimal-adaptive-20-questions-estimation-2026',
+            'working-privacy-resolution-adaptive-noisy-twenty-questions-2026',
+            'working-adaptive-twenty-questions-multiple-targets-2026',
             # Covert Communication
             'working-covert-mimo-gaussian-mac-second-order-2026',
         )
